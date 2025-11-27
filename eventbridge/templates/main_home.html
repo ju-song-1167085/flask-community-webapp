@@ -1,0 +1,279 @@
+{# templates/home.html #}
+{% extends 'userbase.html' %}
+
+{# Fixed navigation #}
+{% set active_page = 'home' %}
+
+{# Hide sidebar #}
+{% set hide_sidebar = true %}
+
+{% block title %}Home{% endblock %}
+
+{# Top navigation override #}
+{% block navbar_right %}
+  <ul class="navbar-nav ms-auto align-items-center">
+    <li class="nav-item">
+      <a class="nav-link{{ ' active' if active_page=='home' else '' }}" href="{{ url_for('main_home') }}">Home</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" href="{{ url_for('events_list') }}">Browse Events</a>
+    </li>
+
+    {% if session.get('loggedin') %}
+      <li class="nav-item">
+        {% set _role = session.get('role') %}
+        {% if _role == 'participant' %}
+          <a class="nav-link" href="{{ url_for('participant_home') }}">Dashboard</a>
+        {% elif _role == 'volunteer' %}
+          <a class="nav-link" href="{{ url_for('volunteer_home') }}">Dashboard</a>
+        {% elif _role == 'admin' %}
+          <a class="nav-link" href="{{ url_for('admin_home') }}">Dashboard</a>
+        {% else %}
+          <a class="nav-link" href="{{ url_for('main_home') }}">Dashboard</a>
+        {% endif %}
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="{{ url_for('profile') }}">Profile</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+      </li>
+    {% else %}
+      <li class="nav-item">
+        <a class="nav-link" href="{{ url_for('login') }}">Login</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="{{ url_for('signup') }}">Register</a>
+      </li>
+    {% endif %}
+  </ul>
+{% endblock %}
+
+{# Page content #}
+{% block content %}
+  <style>
+    :root{
+      --brand-green-dark: #172554;   /* → Darker Blue (hover, focus) */
+      --accent: #FBBF24;       /* → Gold: primary button background */
+      --accent-hover: #D97706; /* → Darker Gold: button hover */
+      --text: #203022;
+      --bg: #FFF7EE;
+      --card: #ffffff;
+      --container: 1120px;
+      --fz-hero: clamp(22px, 7vw, 34px);
+      --fz-eyebrow: clamp(11px, 3.6vw, 13px);
+      --fz-body: clamp(13px, 4.2vw, 16px);
+      --fz-button: clamp(14px, 4.4vw, 18px);
+      --fz-nav: clamp(14px, 1.2vw, 18px);
+      --fz-section-title: clamp(20px, 2.2vw, 28px);
+      --fz-event-title: clamp(15px, 4.2vw, 18px);
+      --gap-lg: 16px;
+      --gap-md: 12px;
+      --gap-sm: 8px;
+      --pad-lg: 16px;
+      --pad-md: 12px;
+      --pad-sm: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    .page-container { 
+      width: min(96vw, var(--container)); 
+      margin: 0 auto; 
+      padding: 0 12px; 
+    }
+
+    /* hero */
+    .hero {
+      position: relative;
+      background: url('{{ url_for("static", filename="images/hero_home.jpg") }}') center/cover no-repeat;
+      min-height: clamp(300px, 60vw, 520px);
+    }
+    .hero::before {
+      content: ""; 
+      position: absolute; 
+      inset: 0;
+      background: rgba(0, 0, 0, 0.2); 
+      pointer-events: none;
+    }
+    .hero-wrap {
+      display: grid; 
+      grid-template-columns: 1.2fr 1fr;
+      gap: var(--gap-lg); 
+      min-height: inherit;
+      align-items: center; 
+      position: relative; 
+      z-index: 1;
+      padding: var(--pad-lg) 0;
+    }
+    .hero-copy { padding: clamp(24px, 3vw, 56px) 0; }
+    .eyebrow {
+      color: #d8e7dc; 
+      font-weight: 700; 
+      letter-spacing: .6px; 
+      text-transform: uppercase;
+      font-size: var(--fz-eyebrow); 
+      margin-bottom: var(--gap-sm);
+    }
+    .hero h1 {
+      font-size: var(--fz-hero); 
+      line-height: 1.15; 
+      color: #fff; 
+      margin: 0 0 var(--gap-sm); 
+      font-weight: 900;
+      overflow-wrap: anywhere;  
+      word-break: keep-all; 
+    }
+    .hero p {
+      font-size: var(--fz-body); 
+      line-height: 1.6; 
+      color: #fff; 
+      margin: 0 0 var(--gap-md); 
+      max-width: 38ch;
+    }
+    .cta {
+      display: inline-block; 
+      background: var(--accent); 
+      color: #fff; 
+      font-weight: 800; 
+      border: none;
+      border-radius: 999px; 
+      padding: 10px 16px;
+      text-decoration: none;
+      font-size: clamp(14px, 4.5vw, 18px);
+    }
+    .cta:hover { 
+      background: var(--accent-hover);
+      color: #fff; 
+    }
+    .hero-image { 
+      height: clamp(180px, 24vw, 280px); 
+      border-radius: var(--radius); 
+      background: none; 
+      box-shadow: none; 
+    }
+
+    /* sections */
+    section { padding: clamp(28px, 5vw, 48px) 0; }
+
+    .about-grid { 
+      display: grid; 
+      grid-template-columns: 1fr 1.2fr; 
+      gap: var(--gap-lg); 
+    }
+    .img-box {
+      height: clamp(160px, 22vw, 220px); 
+      border-radius: var(--radius);
+      background: url('{{ url_for("static", filename="images/about_home.jpg") }}') center/cover no-repeat;
+      box-shadow: var(--shadow);
+    }
+    .about p { 
+      margin: 0; 
+      color: #405245; 
+      line-height: 1.7; 
+      font-size: var(--fz-body); 
+    }
+
+    /* events */
+    .events-grid { 
+      display: grid; 
+      gap: var(--gap-md); 
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); 
+    }
+    .card { 
+      overflow: hidden; 
+    }
+    .card-media { 
+      height: clamp(120px, 16vw, 160px); 
+      background: linear-gradient(180deg, #e8efe8, #dae5db); 
+      border-bottom: 1px solid #e7ece7; 
+    }
+    .card-body { padding: var(--pad-md); }
+    .event-title { 
+      font-weight: 800; 
+      margin: 0 0 var(--gap-sm); 
+      font-size: var(--fz-event-title); 
+    }
+    .event-meta { 
+      margin: 0 0 var(--gap-sm); 
+      color: var(--muted); 
+      font-size: clamp(12px, 1.2vw, 14px); 
+      line-height: 1.5; 
+    }
+    .card .cta { 
+      margin-top: auto;; 
+      font-weight: 800; 
+      font-size: clamp(15px, 1.4vw, 20px);
+      padding: clamp(8px, 1vw, 12px) clamp(14px, 1.8vw, 20px);
+    }
+
+    /* Responsive design */
+    @media (max-width: 480px) {
+      .hero-wrap { grid-template-columns: 1fr; }
+      .hero-image { 
+        height: clamp(160px, 24vw, 220px); 
+        margin: 0 0 var(--gap-md); 
+      }
+      .about-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="page-container hero-wrap" >
+      <div class="hero-copy">
+        <div class="eyebrow">Community Fitness</div>
+        <h1>South Island Community Fitness</h1>
+        <p>Free weekly running, walking &amp; cycling events across South Island.</p>
+        <a class="cta" href="{{ url_for('events_list') }}">Browse Events</a>
+      </div>
+      <div class="hero-image" aria-label="Hero image placeholder"></div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="about">
+    <div class="page-container about-grid">
+      <div class="img-box" aria-label="About image placeholder"></div>
+      <div>
+        <h2 class="section-title">About EventBridge</h2>
+        <p>EventBridge is a community initiative offering free weekly fitness activities such as 5k runs, walks, and rides in parks and shared public spaces across New Zealand's South Island. Open to all ages and fitness levels, supported entirely by volunteers.</p>
+      </div>
+    </div>
+  </section>
+
+      <!-- Upcoming Events -->
+  <section class="events">
+    <div class="page-container">
+      <h2 class="section-title">Upcoming Events</h2>
+      <div class="events-grid">
+        {% if upcoming_events %}
+          {% for event in upcoming_events %}
+          <article class="card">
+            <div class="card-media" style="background: url('{{ url_for('static', filename=(event.resolved_photo_path or DEFAULT_IMAGE)) }}') center/cover no-repeat;"
+                  aria-label="Event image placeholder"></div>
+            <div class="card-body">
+              <h3 class="event-title">
+                {# Use pre-formatted date from Python #}
+                {{ event.nz_date or event.event_title }}
+              </h3>
+              <p class="event-meta">
+                {{ event.event_location }}
+                {% if event.event_type %} · {{ event.event_type }}{% endif %}
+                {% if event.nz_time and event.nz_time != 'Time TBA' %} · {{ event.nz_time }}{% endif %}
+              </p>
+              {# Link to individual event detail page #}
+              <a class="cta" href="{{ url_for('event_detail', event_id=event.event_id) }}">Join Now</a>
+            </div>
+          </article>
+          {% endfor %}
+        {% else %}
+          {# Message to display when there are no events #}
+          <div class="col-12 text-center py-5">
+            <p class="text-muted">No upcoming events scheduled at the moment.</p>
+            <a href="{{ url_for('events_list') }}" class="cta">Browse All Events</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

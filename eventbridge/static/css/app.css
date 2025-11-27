@@ -1,0 +1,547 @@
+
+
+/* ---------- Brand Color Tokens (change here to update site-wide colors) ---------- */
+:root{
+  /* Core brand colors – EventBridge Blue + Gold */
+  --brand-green: #1E3A8A;        /* → Primary Deep Blue (navbar, headings) */
+  --brand-green-dark: #172554;   /* → Darker Blue (hover, focus) */
+  --brand-accent: #FBBF24;       /* → Gold: primary button background */
+  --brand-accent-hover: #D97706; /* → Darker Gold: button hover */
+  --brand-cream: #F8FAFC;        /* → Very light blue/gray page background */
+  
+  /* Supporting colors (블루 계열로 살짝 조정) */
+  --muted: #6B7280;              /* slate gray */
+  --light-bg: #EFF6FF;           /* soft blue background for tiles */
+  --border-color: #E5E7EB;       /* light gray border */
+  
+  /* Design tokens */
+  --radius: 14px;
+  --shadow: 0 10px 30px rgba(15,23,42,.12);
+}
+
+/* Font variables */
+:root {
+  --font-chewy: 'Urbanist', cursive;
+  --font-main: 'Urbanist', system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --nav-link-size: 1.10rem;
+  --brand-text-size: 1.75rem;
+  --footer-font-size: 1rem;
+}
+
+/* ---------- Global font settings (Nunito) ---------- */
+html, body {
+  font-family: var(--font-main);
+  font-weight: 500; 
+}
+
+/* Use Chewy only for brand marks and navigation when needed */
+.font-chewy {
+  font-family: var(--font-chewy);
+}
+
+
+.page-title,
+h1:not(.navbar-brand):not(.brand-text),
+h2, h3, h4, h5, h6 {
+  font-family: var(--font-main) !important;
+}
+
+/* Special handling for volunteer dashboard title */
+h1.chewy:not(.navbar-brand):not(.brand-text) {
+  font-family: var(--font-main) !important;
+}
+
+/* Consistent font weights site-wide */
+h1:not(.navbar-brand):not(.brand-text) {
+  font-weight: 800 !important; 
+}
+
+h2 {
+  font-weight: 700 !important; 
+}
+
+h3 {
+  font-weight: 700 !important; 
+}
+
+.card-header {
+  font-weight: 700 !important; 
+}
+
+.btn {
+  font-weight: 700 !important;
+}
+
+/* Table header weight */
+.table thead th {
+  font-weight: 700 !important;
+}
+
+/* Slightly bolder body text */
+p, .card-body, .table td {
+  font-weight: 500 !important;
+}
+
+/* ---------- Layout background ---------- */
+body {
+  background: var(--brand-cream);
+}
+
+/* ---------- Navbar (deep green background + white text) ---------- */
+.navbar {
+  background: var(--brand-green);
+}
+
+/* Chewy for brand mark only */
+.navbar .navbar-brand {
+  font-family: var(--font-chewy) !important;
+}
+
+/* Navigation links use Nunito */
+.navbar .nav-link {
+  font-family: var(--font-main) !important;
+  font-size: var(--nav-link-size); 
+  font-weight: 600; 
+}
+
+/* Brand text next to the logo */
+.brand-text.chewy {
+  font-family: var(--font-chewy) !important;
+  font-size: var(--brand-text-size);
+  line-height: 1;
+  letter-spacing: .5px;
+}
+
+/* Smaller badges in navbar */
+.navbar .badge {
+  font-size: .75rem;
+}
+
+/* ---------- Unified page title style ---------- */
+.page-title {
+  font-weight: 900;
+  color: var(--brand-green);
+  font-size: 2.25rem !important; 
+  line-height: 1.2;             
+  text-shadow: 0 2px 4px rgba(30, 94, 50, 0.1); 
+}
+
+/* ---------- Unified card style ---------- */
+.card {
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: 0 8px 32px rgba(30, 52, 94, 0.1);  
+  background: rgba(255, 255, 255, 0.8) !important;  
+  backdrop-filter: blur(10px);                  
+  -webkit-backdrop-filter: blur(10px);    
+  border: 1px solid rgba(255, 255, 255, 0.2); 
+  transition: all 0.3s ease; 
+}
+
+.card-header {
+  background: rgba(30, 60, 94, 0.06) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(30, 47, 94, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(30, 50, 94, 0.15);
+  font-weight: 700;
+  color: var(--brand-green);
+  padding: 1rem 1.25rem;
+  transition: all 0.3s ease;
+}
+
+.card-header:hover {
+  background: rgba(30, 63, 94, 0.08) !important;
+}
+
+.card-header .page-title {
+  font-size: 1.5rem; 
+  font-weight: 800;
+  color: var(--brand-green);
+  margin-bottom: 0;
+}
+
+.card-body p.text-muted {
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+/* ---------- Unified button styles ---------- */
+.btn-activeloop {
+  background: var(--brand-accent);         /* Gold */
+  color: #1E3A8A;                          /* Deep Blue text */
+  font-weight: 800;
+  border: none;
+  border-radius: 999px;
+}
+
+.btn-activeloop:hover {
+  background: var(--brand-accent-hover);   /* Darker Gold */
+  color: #111827;                          /* near-black */
+}
+
+.btn-outline-activeloop {
+  border: 2px solid var(--brand-green);
+  color: var(--brand-green);
+  font-weight: 800;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.btn-outline-activeloop:hover {
+  background: var(--brand-green);
+  color: #fff;
+  border-color: var(--brand-green);
+}
+
+/* Default brand button (login/sign-up) */
+.btn-brand {
+  background: var(--brand-accent);
+  color: #1E3A8A;
+  font-weight: 600;
+}
+
+.btn-brand:hover {
+  background: var(--brand-accent-hover);
+  color: #111827;
+}
+
+.btn-brand:focus {
+  box-shadow: 0 0 0 .2rem rgba(244,189,134,.35);
+}
+
+.btn.btn-success.btn-sm {
+  font-weight: 800 !important;
+  padding: 0.25rem 0.5rem !important;
+}
+
+/* ---------- Unified badge styles ---------- */
+.badge-soft {
+  border-radius: 999px;
+  padding: .35rem .7rem;
+  font-weight: 700;
+}
+
+.badge-confirmed,
+.badge-registered,
+.badge-ok {
+  background: #E0ECFF;        /* 연한 파랑 */
+  color: #1E3A8A;             /* 딥 블루 */
+}
+
+.badge-pending,
+.badge-warn,
+.badge-waitlist {
+  background: #fff8e1;
+  color: #8a5800;
+}
+
+.badge-applied,
+.badge-open {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.badge-danger-soft {
+  background: #ffebee;
+  color: #c62828;
+}
+
+/* Status badges */
+.status-confirmed,
+.status-available,
+.status-attended {
+  background: #E0ECFF;
+  color: #1E3A8A;
+  padding: .25rem .75rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: .9rem;
+}
+
+.status-applied {
+  background: #fff4e5;
+  color: #ec7a08;
+  padding: .25rem .75rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: .9rem;
+}
+
+.status-dnf {
+  background: #ffebee;
+  color: #c62828;
+  padding: .25rem .75rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: .9rem;
+}
+
+/* ---------- Role badges ---------- */
+.role-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.role-coordinator {
+  background: #E0ECFF;
+  color: #1E3A8A;
+}
+
+.role-timekeeper {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.role-marshal {
+  background: #fff3e0;
+  color: #f57c00;
+}
+
+.role-other {
+  background: #f5f5f5;
+  color: #666;
+}
+
+/* ---------- Form focus (green outline + soft glow) ---------- */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--brand-green);
+  box-shadow: 0 0 0 .2rem rgba(30, 63, 94, 0.15);
+}
+
+.form-check-input:focus {
+  box-shadow: 0 0 0 .2rem rgba(30, 60, 94, 0.15);
+}
+
+.form-check-input:checked {
+  background-color: var(--brand-green);
+  border-color: var(--brand-green);
+}
+
+.form-control,
+.form-select {
+  border-radius: 10px;
+}
+
+/* ---------- Stats cards / KPIs ---------- */
+.stats-card,
+.kpi {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+  text-align: center;
+  border: none;
+}
+
+.stats-card h3,
+.kpi h3 {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+  color: var(--brand-green);
+}
+
+.kpi small {
+  color: var(--muted);
+}
+
+/* ---------- Event tile ---------- */
+.event-tile {
+  background: var(--light-bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-color);
+}
+
+/* ---------- Table styles ---------- */
+.table thead th {
+  font-weight: 700;
+  color: var(--brand-green);
+  border-bottom: 2px solid var(--border-color);
+}
+
+/* ---------- Chip styles ---------- */
+.chip {
+  display: inline-block;
+  padding: .2rem .6rem;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 700;
+  margin-left: .5rem;
+}
+
+.chip-high {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.chip-medium {
+  background: #e1f1ff;
+  color: #ef6c00;
+}
+
+.chip-low {
+  background: #e8edf5;
+  color: #2e7d32;
+}
+
+/* Base chip (clickable) */
+.chip {
+  border: 1px solid #dfe2e6;
+  border-radius: 999px;
+  padding: .4rem .9rem;
+  cursor: pointer;
+  user-select: none;
+  color: #1f2937; 
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+}
+
+.chip:hover {
+  background: #f5f6f7;
+}
+
+.chip.active {
+  background: #e7ecf3;
+  border-color: var(--brand-green);
+  color: var(--brand-green);
+  font-weight: 600;
+}
+
+/* ---------- Utility classes ---------- */
+.bg-brand-green { 
+  background: var(--brand-green) !important; 
+}
+
+.text-brand { 
+  color: var(--brand-green) !important; 
+}
+
+.subtle {
+  color: var(--muted);
+}
+
+.small-muted {
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.help-text {
+  font-size: .9rem;
+  color: var(--muted);
+}
+
+.bg-soft {
+  background: var(--light-bg);
+}
+
+/* ---------- Drop zone ---------- */
+.drop-zone {
+  border: 2px dashed #cfd3d8;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  background: var(--light-bg);
+}
+
+/* ---------- Hero overlay (use when a hero image is present) ---------- */
+.hero-overlay {
+  background: rgba(30, 63, 94, 0.6);
+  color: #fff;
+  border-radius: var(--radius);
+}
+
+/* ---------- Footer ---------- */
+.footer-brand-green {
+  background-color: var(--brand-green);
+}
+
+/* In the footer: Chewy for brand mark only; the rest Nunito */
+.footer-brand-green .brand-text {
+  font-family: var(--font-chewy) !important;
+  font-size: var(--footer-font-size);
+}
+
+.footer-brand-green a, 
+.footer-brand-green .nav-link {
+  font-family: var(--font-main) !important;
+  font-size: var(--footer-font-size);
+}
+
+.navbar .dropdown-item {
+  font-family: var(--font-main) !important;
+  color: #212529 !important;
+}
+
+/* ---------- Animated icon ---------- */
+.ride {
+  display: inline-block;
+  font-size: 34px;
+  color: #FBBF24 !important;
+}
+
+@keyframes ride {
+  0% { transform: translateX(-2px) rotate(-3deg); }
+  50% { transform: translateX(2px) rotate(3deg); }
+  100% { transform: translateX(-2px) rotate(-3deg); }
+}
+
+/* ---------- Responsive tweaks ---------- */
+@media (max-width: 575.98px) {
+  .navbar .navbar-brand { 
+    font-size: 1.1rem; 
+  }
+  
+  .page-title {
+    font-size: 1.75rem;
+  }
+  
+  .stats-card h3,
+  .kpi h3 {
+    font-size: 1.5rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .navbar .brand_logo { 
+    height: 28px;
+  }
+}
+
+/* === Nav & Footer height tuning === */
+:root{
+  /* Global tokens to slim both bars */
+  --bar-py: .40rem;         /* Navbar vertical padding */
+  --footer-bar-py: .65rem;  /* Footer vertical padding */
+}
+
+.navbar{
+  padding-block: var(--bar-py) !important; /* Use !important to override .py-* utilities */
+}
+
+@media (min-width: 992px){
+  .navbar .brand_logo{ height: 26px; }  
+}
+
+.navbar .nav-link{
+  padding-block: .30rem;
+  line-height: 1.2;
+}
+
+.footer-brand-green{
+  padding-block: var(--footer-bar-py) !important; /* Force apply */
+}
+
+.navbar .container,
+.footer-brand-green .container{
+  max-width: 1140px;  
+}
+
+/* Footer: enlarge brand label (EventBridge) only */
+:root { --footer-brand-size: 1.35rem; } 

@@ -1,0 +1,274 @@
+{% extends 'userbase.html' %}
+
+{% block title %}Create Event{% endblock %}
+
+{% set active_page = 'home' %}
+
+{% block content %}
+<style>
+  .page-title { font-weight: 900; color: var(--brand-green); }
+  .bg-soft { background: var(--light-bg); }
+</style>
+
+<div class="container py-4">
+  <!-- Header -->
+  <div class="card mb-4">
+    <div class="card-header d-flex align-items-center justify-content-between">
+      <h1 class="page-title mb-0">Create New Event</h1>
+      <a href="{{ url_for('admin_home') }}" class="btn btn-sm btn-outline-activeloop">
+        <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+      </a>
+    </div>
+    <div class="card-body">
+      <p class="text-muted mb-0">Set up a new fitness event with all the necessary details and volunteer roles.</p>
+    </div>
+  </div>
+
+  <!-- Create Event Form -->
+  <div class="card">
+    <div class="card-header">
+      <i class="bi bi-plus-circle me-2"></i>Event Details
+    </div>
+    <div class="card-body">
+      <form id="createEventForm" class="row g-3" action="{{ url_for('create_event') }}" method="post" novalidate>
+        <div class="col-md-6">
+          <label class="form-label">Event Title</label>
+          <input type="text" class="form-control{% if title_error %} is-invalid {% endif %}"
+                 id="title" name="title" placeholder="e.g. Saturday Morning Run" required>
+          <div class="invalid-feedback">{{ title_error }}</div>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Event Type</label>
+            <select class="form-select" id="type" name="type" required>
+                <option value="">Select event type</option>
+                {% for event_type in types %}
+                    <option value="{{ event_type }}" {% if form_data.type == event_type %}selected{% endif %}>
+                        {{ event_type }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Max Participants</label>
+          <input type="number" class="form-control{% if max_participants_error %} is-invalid {% endif %}"
+                 id="max_participants" name="max_participants" value="30" min="1" required>
+          <div class="invalid-feedback">{{ max_participants_error }}</div>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-control{% if date_error %} is-invalid {% endif %}"
+                 id="date" name="date" required>
+          <div class="invalid-feedback">{{ date_error }}</div>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Time</label>
+          <input type="time" class="form-control" id="time" name="time" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Region</label>
+          <select class="form-select{% if region_error %} is-invalid{% endif %}" 
+                  id="region" name="region" required>
+            <option value="">Select a region</option>
+            {% for city in available_locations %}
+              <option value="{{ city }}" {% if form_data.region == city %}selected{% endif %}>
+                {{ city }}
+              </option>
+            {% endfor %}
+          </select>
+          <div class="invalid-feedback">{{ region_error }}</div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Venue Name</label>
+          <input type="text" class="form-control{% if venue_error %} is-invalid{% endif %}" 
+                id="venue" name="venue" 
+                placeholder="e.g. Hagley Park"
+                value="{{ form_data.venue or '' }}" required>
+          <div class="invalid-feedback">{{ venue_error }}</div>
+          <div class="form-text">Enter the specific venue name</div>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" rows="3" id="description" name="description"
+                    placeholder="Event details, route information, safety notes..."></textarea>
+        </div>
+
+        <!-- Volunteer roles -->
+        <div class="col-12">
+          <div class="bg-soft p-3 rounded-3">
+            <strong class="d-block mb-2 text-brand">
+              <i class="bi bi-clipboard-check me-1"></i>Volunteer Roles Needed
+            </strong>
+            <p class="text-muted small mb-3">Pick a role, set headcount, and click <em>Add</em>. You can add multiple roles.</p>
+
+            {% set roles = available_roles if available_roles is defined and available_roles else [
+              {'name':'Event Coordinator','desc':"Oversees the event day and safety."},
+              {'name':'Registration Assistant','desc':"Check-ins and new registrations."},
+              {'name':'Course Marshal','desc':"Guide on course and report incidents."},
+              {'name':'Timekeeper','desc':"Record finish times."},
+              {'name':'Results Recorder','desc':"Enter/upload results."},
+              {'name':'Route Setup Crew','desc':"Set up signage and markers."},
+              {'name':'Pack-down Crew','desc':"Pack down equipment."},
+              {'name':'Tail Walker/Cyclist','desc':"Ensure no one left behind."},
+              {'name':'Photographer/Social Media Volunteer','desc':"Photos and social content."},
+              {'name':"First Timers' Host",'desc':"Orient first-time participants."},
+              {'name':'Safety & First Aid Support','desc':"Basic first aid on-site."},
+              {'name':'Volunteer Coordinator','desc':"Assign and brief volunteers."},
+              {'name':'Bike Marshal (for cycling events)','desc':"Guide cyclists and safety."}
+            ] %}
+
+            <div class="row g-2 align-items-end mb-3">
+              <div class="col-md-6">
+                <label class="form-label" for="rolePicker">Add a role</label>
+                <select class="form-select" id="rolePicker">
+                  <option value="">Choose a role…</option>
+                  {% for r in roles %}
+                    {% set slug = r['name']|lower|replace(' ', '_')|replace('/', '_')|replace('(', '')|replace(')', '')|replace('&', 'and')|replace("'", '') %}
+                    <option value="{{ slug }}" data-name="{{ r['name'] }}" data-desc="{{ r['desc'] }}">{{ r['name'] }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="roleCount">Headcount</label>
+                <input type="number" id="roleCount" class="form-control" min="1" max="99" value="1">
+              </div>
+              <div class="col-md-3">
+                <button type="button" class="btn btn-outline-activeloop w-100" id="addRoleBtn">
+                  <i class="bi bi-plus-lg me-1"></i>Add
+                </button>
+              </div>
+            </div>
+
+            <div id="selectedRoles" class="d-grid gap-2"></div>
+            <div class="mt-3"><span class="text-muted small">Total volunteers: <strong id="rolesTotal">0</strong></span></div>
+          </div>
+        </div>
+
+        <div class="col-12 d-flex gap-2 pt-3">
+          <button type="submit" class="btn btn-activeloop">
+            <i class="bi bi-check2-circle me-1"></i>Create Event
+          </button>
+          <a href="{{ url_for('admin_home') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-x-circle me-1"></i>Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Brand-styled alert modal (optional; auto-falls-back to alert() if Bootstrap JS absent) -->
+<div class="modal fade" id="brandAlert" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Heads up</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body" id="brandAlertBody">—</div>
+      <div class="modal-footer"><button type="button" class="btn btn-activeloop" data-bs-dismiss="modal">OK</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Small helper: brand modal if available; else native alert
+  function showMsg(msg){
+    var m = document.getElementById('brandAlert');
+    var b = document.getElementById('brandAlertBody');
+    if (window.bootstrap && m && b){
+      b.textContent = msg || 'Please check your input.';
+      bootstrap.Modal.getOrCreateInstance(m).show();
+    } else {
+      alert(msg);
+    }
+  }
+
+  // 1) Min date = today
+  var dateEl = document.getElementById('date');
+  if (dateEl) dateEl.min = new Date().toISOString().split('T')[0];
+
+  // 2) Roles: add/remove + total (event delegation keeps JS tiny)
+  var picker = document.getElementById('rolePicker');
+  var count  = document.getElementById('roleCount');
+  var addBtn = document.getElementById('addRoleBtn');
+  var list   = document.getElementById('selectedRoles');
+  var total  = document.getElementById('rolesTotal');
+
+  function recalc(){
+    var sum = 0;
+    list.querySelectorAll('input.count-input').forEach(function(inp){
+      var n = parseInt(inp.value,10); if(!isNaN(n)) sum += Math.max(0,n);
+    });
+    if (total) total.textContent = sum;
+  }
+  function toggleOption(slug, enable){
+    var opt = picker && picker.querySelector('option[value="'+slug+'"]');
+    if (opt) opt.disabled = !enable;
+  }
+
+  addBtn && addBtn.addEventListener('click', function(){
+    if (!picker) return;
+    var opt   = picker.options[picker.selectedIndex];
+    var slug  = opt && opt.value;
+    var name  = (opt && (opt.dataset.name || opt.text)) || '';
+    var cnt   = parseInt((count && count.value) || '1',10) || 1;
+    if (!slug) return showMsg('Please choose a role first.');
+    if (list.querySelector('[data-slug="'+slug+'"]')) return showMsg('This role is already added.');
+
+    var row = document.createElement('div');
+    row.className = 'border rounded-3 p-2 d-flex align-items-center justify-content-between role-row';
+    row.dataset.slug = slug;
+    row.innerHTML = ''
+      + '<div><strong>'+name+'</strong>'
+      + '<input type="hidden" name="roles[]" value="'+slug+'">'
+      + '<input type="hidden" name="role_names[]" value="'+name+'"></div>'
+      + '<div class="d-inline-flex align-items-center gap-2">'
+      + '  <input type="number" class="form-control form-control-sm count-input"'
+      + '         name="counts[]" min="1" max="99" value="'+cnt+'" style="width:84px">'
+      + '  <button type="button" class="btn btn-outline-secondary btn-sm remove-role" aria-label="Remove '+name+'">'
+      + '    <i class="bi bi-x-lg"></i>'
+      + '  </button>'
+      + '</div>';
+    list.appendChild(row);
+    toggleOption(slug, false);
+    recalc();
+  });
+
+  list && list.addEventListener('click', function(e){
+    var btn = e.target.closest('.remove-role');
+    if (!btn) return;
+    var row = btn.closest('.role-row');
+    var slug = row && row.dataset.slug;
+    if (row){ row.remove(); toggleOption(slug, true); recalc(); }
+  });
+
+  list && list.addEventListener('input', function(e){
+    if (e.target.classList.contains('count-input')){
+      if (!e.target.value || +e.target.value < 1) e.target.value = 1;
+      recalc();
+    }
+  });
+
+  // 3) Submit: Use native authentication + at least one role
+  var form = document.getElementById('createEventForm');
+  form && form.addEventListener('submit', function(e){
+    // constraint validation
+    if (!form.checkValidity()){
+      e.preventDefault();
+      form.reportValidity();
+      return;
+    }
+    // At least one volunteer role
+    if (!list.querySelector('.role-row')){
+      e.preventDefault();
+      showMsg('Please add at least one volunteer role.');
+    }
+  });
+})();
+</script>
+{% endblock %}

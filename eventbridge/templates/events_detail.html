@@ -1,0 +1,324 @@
+{% extends "userbase.html" %}
+
+{% block title %}{{ event.event_title }}{% endblock %}
+{% set active_page = 'events' %}
+
+{% block content %}
+<style>
+  :root{
+    --brand-green: #1E3A8A;        /* → Primary Deep Blue (navbar, headings) */
+    --brand-green-dark: #172554;   /* → Darker Blue (hover, focus) */
+    --brand-accent: #FBBF24;       /* → Gold: primary button background */
+    --brand-accent-hover: #D97706; /* → Darker Gold: button hover */
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(0,0,0,.08);
+    --muted: #6c727aff;
+  }
+
+  .page-title { font-weight: 900; color: var(--brand-green); }
+  .card { border: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+  .card-header { background: #fff; border-bottom: 1px solid #eef0f2ff; font-weight: 700; color: var(--brand-green); }
+  .btn-activeloop { background: var(--accent); color: #fff; font-weight: 800; border: none; }
+  .btn-activeloop:hover { background: var(--accent-hover); color: #fff; }
+  .btn-outline-activeloop { border: 2px solid var(--brand-green); color: var(--brand-green); font-weight: 800; background: #fff; }
+  .btn-outline-activeloop:hover { background: var(--brand-green); color: #fff; }
+
+  /* volunteer cards */
+  .role-card { border:1px solid #eef0f2ff; border-radius:12px; padding:1rem; margin-bottom:1rem; }
+  .role-title { font-weight:800; color:#1E5E32; }
+  .chip { display:inline-block; border-radius:999px; padding:.15rem .6rem; font-size:.8rem; font-weight:700; }
+  .chip-soft { background:#f3f6f4; color:#2f6b42; }
+  .chip-full { background:#f8d7da; color:#a94442; }
+</style>
+
+<div class="container py-4">
+
+  <!-- Back Button -->
+  <div class="row mb-3">
+    <div class="col-12">
+      <a href="{{ url_for('events_list') }}" class="btn btn-outline-activeloop">
+        <i class="bi bi-arrow-left me-2"></i>Back to Events
+      </a>
+    </div>
+  </div>
+
+  <!-- Main header card -->
+  <div class="card mb-4">
+    <div class="card-header d-flex align-items-center justify-content-between">
+      <div>
+        <h1 class="page-title mb-1">🏃‍♂️ {{ event.event_title }}</h1>
+        
+        <!-- Event Type Badge -->
+        {% if event.event_type == '5km Run' %}
+          <span class="badge bg-primary event-type-badge">{{ event.event_type }}</span>
+        {% elif event.event_type == '10km Walk' %}
+          <span class="badge bg-success event-type-badge">{{ event.event_type }}</span>
+        {% elif event.event_type == 'Cycling' %}
+          <span class="badge bg-info event-type-badge">{{ event.event_type }}</span>
+        {% elif event.event_type == 'Park Walk' %}
+          <span class="badge bg-warning event-type-badge">{{ event.event_type }}</span>
+        {% elif event.event_type == 'Fun Run' %}
+          <span class="badge bg-danger event-type-badge">{{ event.event_type }}</span>
+        {% endif %}
+      </div>
+      
+      <!-- Registration status and buttons -->
+      <div class="d-flex flex-column align-items-end gap-2">
+        <div class="text-end">
+          {% if event.user_registered %}
+            <span class="badge bg-success registration-status">
+              <i class="bi bi-check-circle me-1"></i>Registered!
+            </span>
+          {% elif event.registered_count >= event.max_participants %}
+            <span class="badge bg-warning registration-status">
+              <i class="bi bi-exclamation-triangle me-1"></i>Event Full
+            </span>
+          {% else %}
+            <span class="badge bg-light text-dark registration-status">
+              <i class="bi bi-calendar-plus me-1"></i>Available
+            </span>
+          {% endif %}
+        </div>
+        
+        <!-- Buttons -->
+        <div class="d-flex gap-2">
+          {% if event.user_registered %}
+            <form method="POST" action="{{ url_for('unregister_from_event', event_id=event.event_id) }}" 
+                  onsubmit="return confirm('Are you sure you want to unregister?')" class="d-inline">
+              <button type="submit" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-x-circle me-1"></i>Cancel Registration
+              </button>
+            </form>
+          {% elif event.registered_count < event.max_participants %}
+            <form method="POST" action="{{ url_for('register_for_event', event_id=event.event_id) }}" class="d-inline">
+              <button type="submit" class="btn btn-sm btn-activeloop">
+                <i class="bi bi-plus-circle me-1"></i>Register for Event
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    
+    <div class="card-body">
+      <p class="text-muted mb-0 lead">{{ event.event_description }}</p>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="row">
+    <div class="col-lg-8">
+
+      <!-- Event info -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <i class="bi bi-info-circle text-primary me-2"></i> Event Information
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <h6 class="text-muted mb-2"><i class="bi bi-calendar me-2"></i>Date & Time</h6>
+              <p class="mb-0 fw-bold">{{ event.nz_date }}</p>
+              <p class="text-muted">{{ event.nz_time }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+              <h6 class="text-muted mb-2"><i class="bi bi-geo-alt me-2"></i>Location</h6>
+              <p class="mb-0 fw-bold">{{ event.event_location }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+              <h6 class="text-muted mb-2"><i class="bi bi-people me-2"></i>Capacity</h6>
+              <p class="mb-0 fw-bold">{{ event.max_participants }} participants</p>
+              <div class="progress mt-2" style="height: 8px; border-radius: 4px;">
+                <div class="progress-bar bg-success" role="progressbar" 
+                     style="width: {{ (event.registered_count / event.max_participants * 100) if event.max_participants > 0 else 0 }}%"></div>
+              </div>
+              <small class="text-muted">{{ event.registered_count }} registered</small>
+            </div>
+            <div class="col-md-6 mb-3">
+              <h6 class="text-muted mb-2"><i class="bi bi-tag me-2"></i>Event Type</h6>
+              <p class="mb-0 fw-bold">{{ event.event_type }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Volunteer roles -->
+      <div id="volunteer-roles" class="card mb-4">
+        <div class="card-header">
+          <i class="bi bi-hand-thumbs-up text-success me-2"></i> Volunteer Roles for this Event
+        </div>
+        <div class="card-body">
+
+          {% if can_volunteer %}
+            {% set roles = volunteer_roles|default([]) %}
+            {% if roles|length == 0 %}
+              <div class="text-center py-4">
+                <i class="bi bi-person-plus text-muted" style="font-size: 2rem;"></i>
+                <p class="text-muted mt-2 mb-0">No volunteer roles are currently available for this event.</p>
+              </div>
+            {% else %}
+              {% for role in roles %}
+                {% set total = role.required_volunteers or 0 %}
+                {% set filled = role.current_count or 0 %}
+                {% set left = total - filled %}
+                <div class="role-card d-flex align-items-center justify-content-between">
+                  <div class="me-3 flex-grow-1">
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="role-title">{{ role.role_name }}</div>
+                      <span class="chip {{ 'chip-full' if left <= 0 else 'chip-soft' }}">
+                        {{ filled }}/{{ total }} filled{% if left > 0 %} - {{ left }} left{% else %} - Full{% endif %}
+                      </span>
+                    </div>
+                    {% if role.role_description %}
+                      <div class="text-muted small mt-1">{{ role.role_description }}</div>
+                    {% endif %}
+                    <div class="mt-2">
+                      <div class="progress" style="height:6px; border-radius: 3px;">
+                        <div class="progress-bar bg-success" role="progressbar" 
+                             style="width: {{ (filled / total * 100) if total > 0 else 0 }}%"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="text-end" style="min-width: 160px;">
+                    {% if role.user_applied %}
+                      <form method="POST" action="{{ url_for('volunteer_cancel', event_id=event.event_id, assignment_id=role.assignment_id) }}"
+                            onsubmit="return confirm('Cancel your volunteer application for {{ role.role_name }}?')">
+                        <button type="submit" class="btn btn-outline-danger btn-lg rounded-pill">
+                            <i class="bi bi-x-circle me-1"></i>Cancel Volunteer
+                        </button>
+                        </form>
+                    {% elif left <= 0 %}
+                      <button class="btn btn-secondary btn-lg rounded-pill" disabled>Full</button>
+                    {% else %}
+                      <form method="POST" action="{{ url_for('volunteer_apply', event_id=event.event_id) }}">
+                        <input type="hidden" name="event_role_id" value="{{ role.event_role_id }}">
+                        <button type="submit" class="btn btn-activeloop btn-lg rounded-pill">
+                            <i class="bi bi-person-plus me-1"></i>Apply
+                        </button>
+                        </form>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            {% endif %}
+
+          {% else %}
+            <div class="alert alert-light d-flex align-items-start" role="alert" style="border-radius: 12px;">
+              <i class="bi bi-info-circle me-2 text-primary"></i>
+              <div>
+                Volunteer roles are visible to <strong>Volunteer</strong> or <strong>Admin</strong> users.
+                <a href="{{ url_for('profile') }}" class="text-decoration-none fw-bold">Switch your role</a> to apply.
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- About -->
+      <div class="card">
+        <div class="card-header">
+          <i class="bi bi-file-text text-success me-2"></i> About This Event
+        </div>
+        <div class="card-body">
+          <p class="mb-4">{{ event.event_description }}</p>
+          <div class="alert alert-light" role="alert" style="border-radius: 12px;">
+            <h6 class="alert-heading"><i class="bi bi-lightbulb me-2 text-warning"></i>What to Expect</h6>
+            <ul class="mb-0">
+              <li>Free participation for all fitness levels</li>
+              <li>Supportive community environment</li>
+              <li>Official timing and results</li>
+              <li>Post-event refreshments</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column -->
+    <div class="col-lg-4">
+      <div class="card mb-4">
+        <div class="card-header">
+          <i class="bi bi-graph-up text-info me-2"></i> Event Stats
+        </div>
+        <div class="card-body text-center">
+          <div class="row">
+            <div class="col-6 mb-3">
+              <h4 class="text-success mb-1">{{ event.registered_count }}</h4>
+              <small class="text-muted">Registered</small>
+            </div>
+            <div class="col-6 mb-3">
+              <h4 class="text-primary mb-1">{{ event.max_participants - event.registered_count }}</h4>
+              <small class="text-muted">Spots Left</small>
+            </div>
+          </div>
+          <div class="progress mt-2" style="height: 8px; border-radius: 4px;">
+            <div class="progress-bar bg-success" role="progressbar" 
+                 style="width: {{ (event.registered_count / event.max_participants * 100) if event.max_participants > 0 else 0 }}%"></div>
+          </div>
+          <small class="text-muted mt-2 d-block">
+            {{ ((event.registered_count / event.max_participants * 100) if event.max_participants > 0 else 0)|round(1) }}% capacity
+          </small>
+        </div>
+      </div>
+
+      <!-- Volunteer Summary (volunteer/admin) -->
+      {% if can_volunteer and volunteer_roles|default([])|length > 0 %}
+        {% set total_required = volunteer_roles|sum(attribute='required_volunteers') %}
+        {% set total_filled = volunteer_roles|sum(attribute='current_count') %}
+        <div class="card mb-4">
+          <div class="card-header">
+            <i class="bi bi-people text-warning me-2"></i> Volunteer Summary
+          </div>
+          <div class="card-body text-center">
+            <div class="row">
+              <div class="col-6 mb-3">
+                <h4 class="text-warning mb-1">{{ total_filled }}</h4>
+                <small class="text-muted">Applied</small>
+              </div>
+              <div class="col-6 mb-3">
+                <h4 class="text-info mb-1">{{ total_required - total_filled }}</h4>
+                <small class="text-muted">Needed</small>
+              </div>
+            </div>
+            <div class="progress mt-2" style="height: 8px; border-radius: 4px;">
+              <div class="progress-bar bg-warning" role="progressbar" 
+                   style="width: {{ (total_filled / total_required * 100) if total_required > 0 else 0 }}%"></div>
+            </div>
+            <small class="text-muted mt-2 d-block">{{ total_filled }} / {{ total_required }} volunteers</small>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Quick Actions -->
+      <div class="card">
+        <div class="card-header">
+          <i class="bi bi-lightning text-warning me-2"></i> Quick Actions
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            {% if not event.user_registered and event.registered_count < event.max_participants %}
+              <form method="POST" action="{{ url_for('register_for_event', event_id=event.event_id) }}">
+                <button type="submit" class="btn btn-activeloop w-100">
+                  <i class="bi bi-plus-circle me-2"></i>Register for Event
+                </button>
+              </form>
+            {% endif %}
+            
+            <a href="{{ url_for('events_list') }}" class="btn btn-outline-secondary">
+              <i class="bi bi-list me-2"></i>View All Events
+            </a>
+            
+            {% if can_volunteer %}
+              <a href="#volunteer-roles" class="btn btn-outline-success">
+                <i class="bi bi-person-plus me-2"></i>Volunteer Roles
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

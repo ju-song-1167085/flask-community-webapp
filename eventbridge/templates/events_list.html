@@ -1,0 +1,399 @@
+<!-- events_list.html -->
+{% extends "userbase.html" %}
+
+{% block title %}Events{% endblock %}
+{% set active_page = 'events' %}
+
+{% block content %}
+<style>
+  :root{
+    --brand-green: #1E3A8A;        /* → Primary Deep Blue (navbar, headings) */
+    --brand-green-dark: #172554;   /* → Darker Blue (hover, focus) */
+    --brand-accent: #FBBF24;       /* → Gold: primary button background */
+    --brand-accent-hover: #D97706; /* → Darker Gold: button hover */
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(0,0,0,.08);
+    --muted: #6c727aff;
+    --light-bg: #f7faf8;
+    --border-color: #eef0f2ff;
+  }
+  .page-title { font-weight: 900; color: var(--brand-green); }
+  .card { border: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+  .card-header { background: #fff; border-bottom: 1px solid #eef0f2ff; font-weight: 700; color: var(--brand-green); }
+  .btn-activeloop { background: var(--accent); color: #fff; font-weight: 800; border: none; }
+  .btn-activeloop:hover { background: var(--accent-hover); color: #fff; }
+  .btn-outline-activeloop { border: 2px solid var(--brand-green); color: var(--brand-green); font-weight: 800; background: #fff; }
+  .btn-outline-activeloop:hover { background: var(--brand-green); color: #fff; }
+  .form-control, .form-select { border-radius: 10px; }
+  .small-muted { color: var(--muted); font-size: .9rem; }
+  .card .btn-sm {
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+  font-size: 0.875rem !important;
+  height: 32px !important;
+  padding: 0.25rem 0.75rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+</style>
+
+<div class="container py-4">
+
+    <div class="card mb-4">
+        <div class="card-header d-flex align-items-center justify-content-between">
+            <h1 class="page-title mb-0">EventBridge Events</h1>
+            <a href="{{ url_for('main_home') }}" class="btn btn-outline-activeloop">
+            <i class="bi bi-arrow-left me-2"></i>Back to Main Home
+            </a>
+        </div>
+        <div class="card-body">
+            <p class="text-muted mb-0">Discover and join our community fitness events</p>
+        </div>
+    </div>
+
+    <!-- Event Search Form -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-search me-2"></i>Event Search
+            </div>
+            <div class="card-body">
+                <form class="row g-3" method="get" action="{{ url_for('events_list') }}">
+                    <div class="col-md-3">
+                        <label class="form-label">Event Type</label>
+                        <select class="form-select" name="type">
+                            <option value="">All Types</option>
+                            <option value="5km Run" {{ 'selected' if current_filters.type == '5km Run' else '' }}>
+                                5km Run
+                            </option>
+                            <option value="10km Walk" {{ 'selected' if current_filters.type == '10km Walk' else '' }}>
+                                10km Walk
+                            </option>
+                            <option value="Cycling" {{ 'selected' if current_filters.type == 'Cycling' else '' }}>
+                                Cycling
+                            </option>
+                            <option value="Park Walk" {{ 'selected' if current_filters.type == 'Park Walk' else '' }}>
+                                Park Walk
+                            </option>
+                            <option value="Fun Run" {{ 'selected' if current_filters.type == 'Fun Run' else '' }}>
+                                Fun Run
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Location</label>
+                        <select class="form-select" name="location">
+                            <option value="">All Locations</option>
+                            <option value="Christchurch" {{ 'selected' if current_filters.location == 'Christchurch' else '' }}>
+                                Christchurch
+                            </option>
+                            <option value="Dunedin" {{ 'selected' if current_filters.location == 'Dunedin' else '' }}>
+                                Dunedin
+                            </option>
+                            <option value="Nelson" {{ 'selected' if current_filters.location == 'Nelson' else '' }}>
+                                Nelson
+                            </option>
+                            <option value="Queenstown" {{ 'selected' if current_filters.location == 'Queenstown' else '' }}>
+                                Queenstown
+                            </option>
+                            <option value="Tekapo" {{ 'selected' if current_filters.location == 'Tekapo' else '' }}>
+                                Tekapo
+                            </option>
+                        </select>
+                    </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-control" name="date" value="{{ current_filters.date or '' }}" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Time of Day</label>
+                            <select class="form-select" name="time">
+                                <option value="">All Times</option>
+                                <option value="morning" {{ 'selected' if current_filters.time == 'morning' else '' }}>
+                                    Morning (6:00 AM - 12:00 PM)
+                                </option>
+                                <option value="afternoon" {{ 'selected' if current_filters.time == 'afternoon' else '' }}>
+                                    Afternoon (12:00 PM - 6:00 PM)
+                                </option>
+                                <option value="evening" {{ 'selected' if current_filters.time == 'evening' else '' }}>
+                                    Evening (6:00 PM - 10:00 PM)
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-12 d-flex gap-2 justify-content-end">
+                            <button class="btn btn-activeloop">
+                                <i class="bi bi-search me-1"></i>Find Events
+                            </button>
+                            <a class="btn btn-outline-activeloop" href="{{ url_for('events_list') }}">
+                                <i class="bi bi-arrow-clockwise me-1"></i>Reset
+                            </a>
+                        </div>
+                        <div class="col-12">
+                            <div class="small-muted">Use filters to quickly find events that match your schedule and preferences.</div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if current_filters.type or current_filters.location or current_filters.date or current_filters.time %}
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <small class="text-muted">Active filters:</small>
+                {% if current_filters.type %}
+                    <span class="badge bg-primary">Type: {{ current_filters.type }}</span>
+                {% endif %}
+                {% if current_filters.location %}
+                    <span class="badge bg-success">Location: {{ current_filters.location }}</span>
+                {% endif %}
+                {% if current_filters.date %}
+                    <span class="badge bg-info">Date: {{ current_filters.date }}</span>
+                {% endif %}
+                {% if current_filters.time %}
+                    <span class="badge bg-warning">
+                        Time:
+                        {% if current_filters.time == 'morning' %}Morning
+                        {% elif current_filters.time == 'afternoon' %}Afternoon
+                        {% elif current_filters.time == 'evening' %}Evening
+                        {% endif %}
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Events Grid -->
+    <div class="row">
+        {% if events %}
+            {% for event in events %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title text-success">{{ event.event_title }}</h5>
+
+                        <div class="mb-3">
+                            <p class="card-text mb-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar me-1"></i>{{ event.nz_date }}<br>
+                                    <i class="bi bi-clock me-1"></i>{{ event.nz_time }}<br>
+                                    <i class="bi bi-geo-alt me-1"></i>{{ event.event_location }}
+                                </small>
+                            </p>
+
+                            {% if event.event_type == '5km Run' %}
+                                <span class="badge bg-primary mb-2">{{ event.event_type }}</span>
+                            {% elif event.event_type == '10km Walk' %}
+                                <span class="badge bg-success mb-2">{{ event.event_type }}</span>
+                            {% elif event.event_type == 'Cycling' %}
+                                <span class="badge bg-info mb-2">{{ event.event_type }}</span>
+                            {% elif event.event_type == 'Park Walk' %}
+                                <span class="badge bg-warning mb-2">{{ event.event_type }}</span>
+                            {% elif event.event_type == 'Fun Run' %}
+                                <span class="badge bg-danger mb-2">{{ event.event_type }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary mb-2">{{ event.event_type }}</span>
+                            {% endif %}
+
+                            <div class="mb-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-people me-1"></i>
+                                    {{ event.registered_count }}/{{ event.max_participants }} participants
+                                </small>
+                                <div class="progress" style="height: 5px;">
+                                    <div class="progress-bar bg-success" role="progressbar"
+                                         style="width: {{ (event.registered_count / event.max_participants * 100) if event.max_participants > 0 else 0 }}%">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="card-text flex-grow-1">
+                            {{ event.event_description[:100] }}{% if event.event_description|length > 100 %}...{% endif %}
+                        </p>
+                    </div>
+
+                    <div class="card-footer bg-white border-0">
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('event_detail', event_id=event.event_id) }}"
+                               class="btn btn-outline-activeloop">
+                                <i class="bi bi-eye me-1"></i>View Details
+                            </a>
+
+                            <!-- Action buttons with Bootstrap modal confirmations (no native confirm) -->
+                            {% if session.get('role') in ['volunteer', 'admin'] %}
+                                {% if event.registered_count >= event.max_participants and event.max_participants > 0 %}
+                                    <button class="btn btn-secondary btn-sm w-100" disabled>
+                                        <i class="bi bi-x-circle me-1"></i>Event Full
+                                    </button>
+                                {% else %}
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            {% if event.user_registered %}
+                                            <!-- Show registered state + offer cancel via modal -->
+                                             <div class="d-flex gap-2">
+                                                <button class="btn btn-success btn-sm w-100" disabled>
+                                                    <i class="bi bi-check-circle me-1"></i>Registered
+                                                </button>
+                                                <button type="button"
+                                                        class="btn btn-outline-danger btn-sm"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#confirmActionModal"
+                                                        data-action="{{ url_for('unregister_from_event', event_id=event.event_id) }}"
+                                                        data-title="Cancel registration"
+                                                        data-body="Do you want to cancel your registration for &ldquo;{{ event.event_title|e }}&rdquo;?"
+                                                        data-confirm="Yes, cancel it">
+                                                    <i class="bi bi-x-circle"></i>
+                                                </button>
+                                             </div>
+                                                
+                                            {% else %}
+                                                <!-- Join event via modal confirmation -->
+                                                <button type="button"
+                                                        class="btn btn-activeloop btn-sm w-100"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#confirmActionModal"
+                                                        data-action="{{ url_for('register_for_event', event_id=event.event_id) }}"
+                                                        data-title="Join event"
+                                                        data-body="Register for &ldquo;{{ event.event_title|e }}&rdquo; on {{ event.nz_date }}, {{ event.nz_time }} at {{ event.event_location }}?"
+                                                        data-confirm="Yes, register">
+                                                <i class="bi bi-plus-circle me-1"></i>Join Event
+                                                </button>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-6">
+                                            {% if event.user_volunteered %}
+                                                <span class="btn btn-info btn-sm w-100 disabled">
+                                                    <i class="bi bi-hand-thumbs-up me-1"></i>Volunteering
+                                                </span>
+                                            {% else %}
+                                                <a href="{{ url_for('event_detail', event_id=event.event_id) }}" class="btn btn-outline-activeloop btn-sm w-100">
+                                                    <i class="bi bi-person-badge me-1"></i>Volunteer
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% elif session.get('role') == 'participant' %}
+                                {% if event.user_registered %}
+                                    <!-- Registered: show cancel via modal, not native confirm -->
+                                    <div class="d-flex gap-2">
+                                        <span class="btn btn-success btn-sm disabled">
+                                            <i class="bi bi-check-circle me-1"></i>Registered
+                                        </span>
+                                        <button type="button"
+                                                class="btn btn-danger btn-sm"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#confirmActionModal"
+                                                data-action="{{ url_for('unregister_from_event', event_id=event.event_id) }}"
+                                                data-title="Cancel registration"
+                                                data-body="Do you want to cancel your registration for &ldquo;{{ event.event_title|e }}&rdquo;?"
+                                                data-confirm="Yes, cancel it">
+                                        <i class="bi bi-x-circle me-1"></i>Cancel
+                                        </button>
+                                    </div>
+
+                                    
+                                {% elif event.registered_count >= event.max_participants and event.max_participants > 0 %}
+                                    <button class="btn btn-secondary btn-sm w-100" disabled>
+                                        <i class="bi bi-x-circle me-1"></i>Event Full
+                                    </button>
+                                {% else %}
+                                    <!-- Register via modal confirmation -->
+                                    <button type="button"
+                                            class="btn btn-activeloop btn-sm w-100"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#confirmActionModal"
+                                            data-action="{{ url_for('register_for_event', event_id=event.event_id) }}"
+                                            data-title="Register for event"
+                                            data-body="Register for &ldquo;{{ event.event_title|e }}&rdquo; on {{ event.nz_date }}, {{ event.nz_time }} at {{ event.event_location }}?"
+                                            data-confirm="Yes, register">
+                                        <i class="bi bi-plus-circle me-1"></i>Register
+                                    </button>
+                                {% endif %}
+                            {% else %}
+                                <small class="text-muted text-center">
+                                    <i class="bi bi-info-circle me-1"></i>Login to register
+                                </small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-calendar-x text-muted" style="font-size: 4rem;"></i>
+                        {% if current_filters.type or current_filters.location or current_filters.date or current_filters.time %}
+                            <h4 class="text-muted mt-3 mb-2">No Events Found</h4>
+                            <p class="text-muted mb-4">No events match your search criteria. Try adjusting your filters or check back later!</p>
+                            <a href="{{ url_for('events_list') }}" class="btn btn-outline-activeloop">
+                                <i class="bi bi-arrow-clockwise me-2"></i>Clear All Filters
+                            </a>
+                        {% else %}
+                            <h4 class="text-muted mt-3 mb-2">No Upcoming Events</h4>
+                            <p class="text-muted mb-4">There are currently no scheduled events. Check back soon!</p>
+                            {% if session.get('role') == 'admin' %}
+                                <a class="btn btn-activeloop" href="{{ url_for('create_event') }}">
+                                    <i class="bi bi-plus-circle me-2"></i>Create New Event
+                                </a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="modal fade" id="confirmActionModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form id="confirmActionForm" method="post" class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmActionTitle">Confirm action</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="confirmActionBody">Are you sure?</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">No, go back</button>
+        <button type="submit" class="btn btn-danger" id="confirmActionBtn">Yes, continue</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Hook up the reusable modal: populate its form action/title/body/button label from the triggering button.
+  document.addEventListener('DOMContentLoaded', function(){
+    const modalEl = document.getElementById('confirmActionModal');
+    if (!modalEl) return;
+
+    modalEl.addEventListener('show.bs.modal', function (event) {
+      const button = event.relatedTarget;                     // Button that triggered the modal
+      if (!button) return;
+
+      const action = button.getAttribute('data-action');      // Target POST URL
+      const title  = button.getAttribute('data-title') || 'Confirm action';
+      const body   = button.getAttribute('data-body')  || 'Are you sure?';
+      const confirmLabel = button.getAttribute('data-confirm') || 'Yes, continue';
+
+      const form  = document.getElementById('confirmActionForm');
+      const h5    = document.getElementById('confirmActionTitle');
+      const text  = document.getElementById('confirmActionBody');
+      const cbtn  = document.getElementById('confirmActionBtn');
+
+      if (form && action) form.setAttribute('action', action);
+      if (h5)   h5.textContent = title;
+      if (text) text.innerHTML = body;        // Allow &ldquo; / &rdquo; entities
+      if (cbtn) cbtn.textContent = confirmLabel;
+    });
+  });
+</script>
+{% endblock %}

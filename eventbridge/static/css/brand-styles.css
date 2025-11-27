@@ -1,0 +1,282 @@
+/* EventBridge Brand Styles */
+:root{
+  /* Core brand colors – EventBridge Blue + Gold */
+  --brand-green: #1E3A8A;        /* → Primary Deep Blue (navbar, headings) */
+  --brand-green-dark: #172554;   /* → Darker Blue (hover, focus) */
+  --brand-accent: #FBBF24;       /* → Gold: primary button background */
+  --brand-accent-hover: #D97706; /* → Darker Gold: button hover */
+  --brand-cream: #F8FAFC;        /* → Very light blue/gray page background */
+  
+  /* Layout */
+  --radius: 14px;
+  --shadow: 0 10px 30px rgba(0,0,0,.08);
+  --border-color: #eef0f2ff;
+  
+  /* Typography */
+  --muted: #6c7a6f;
+  --light-bg: #f7f8fa;
+  
+  /* Font Sizes - 반응형 */
+  --fs-xs: clamp(0.75rem, 0.9vw, 0.875rem);
+  --fs-sm: clamp(0.875rem, 1vw, 1rem);
+  --fs-base: clamp(1rem, 1.2vw, 1.125rem);
+  --fs-lg: clamp(1.125rem, 1.4vw, 1.25rem);
+  --fs-xl: clamp(1.25rem, 1.6vw, 1.5rem);
+  --fs-2xl: clamp(1.5rem, 2vw, 2rem);
+  --fs-3xl: clamp(2rem, 3vw, 3rem);
+}
+
+/* === BASE TYPOGRAPHY === */
+body {
+  font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  color: var(--brand-green);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  color: var(--brand-green);
+  line-height: 1.2;
+}
+
+h1 { font-size: var(--fs-3xl); }
+h2 { font-size: var(--fs-2xl); }
+h3 { font-size: var(--fs-xl); }
+h4 { font-size: var(--fs-lg); }
+h5 { font-size: var(--fs-base); }
+h6 { font-size: var(--fs-sm); }
+
+/* === COMMON COMPONENTS === */
+.page-title {
+  font-weight: 900;
+  color: var(--brand-green);
+  font-size: var(--fs-2xl);
+  margin-bottom: 1.5rem;
+}
+
+.card {
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.card-header {
+  background: #fff;
+  border-bottom: 1px solid var(--border-color);
+  font-weight: 700;
+  color: var(--brand-green);
+}
+
+/* === BUTTONS === */
+.btn-activeloop {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.5rem 1rem;
+  font-size: var(--fs-base);
+  transition: all 0.2s ease;
+}
+
+.btn-activeloop:hover {
+  background: var(--accent-hover);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.btn-outline-activeloop {
+  border: 2px solid var(--brand-green);
+  color: var(--brand-green);
+  font-weight: 700;
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 0.5rem 1rem;
+  font-size: var(--fs-base);
+  transition: all 0.2s ease;
+}
+
+.btn-outline-activeloop:hover {
+  background: var(--brand-green);
+  color: #fff;
+  border-color: var(--brand-green);
+  transform: translateY(-1px);
+}
+
+/* === STATUS BADGES === */
+.badge-ok {
+  background: #e8ecf5;
+  color: #2e7d32;
+  font-size: var(--fs-xs);
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+}
+
+.badge-warn {
+  background: #fff8e1;
+  color: #8a5800;
+  font-size: var(--fs-xs);
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+}
+
+.badge-danger-soft {
+  background: #ffebee;
+  color: #c62828;
+  font-size: var(--fs-xs);
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+}
+
+/* === ROLE BADGES === */
+.role-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 50px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.role-participant {
+  background: #e8eff5;
+  color: #2e7d32;
+}
+
+.role-volunteer {
+  background: #fff3e0;
+  color: #f57c00;
+}
+
+.role-admin {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+/* === PRIORITY CHIPS === */
+.section-chip {
+  display: inline-block;
+  padding: .2rem .6rem;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  margin-left: .5rem;
+}
+
+.chip-high {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.chip-medium {
+  background: #fff8e1;
+  color: #8a5800;
+}
+
+.chip-low {
+  background: #e8eef5;
+  color: #2e7d5f;
+}
+
+/* === KPI CARDS === */
+.kpi {
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  text-align: center;
+  background: #fff;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease;
+}
+
+.kpi:hover {
+  transform: translateY(-2px);
+}
+
+.kpi h3 {
+  margin: 4px 0 1px;
+  color: var(--brand-green);
+  font-weight: 800;
+  font-size: var(--fs-2xl);
+}
+
+.kpi small {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.kpi i {
+  margin-bottom: 0.5rem;
+  color: var(--accent);
+  font-size: var(--fs-xl);
+}
+
+/* === FORM ELEMENTS === */
+.form-control:focus {
+  border-color: var(--brand-green);
+  box-shadow: 0 0 0 .2rem rgba(30, 56, 94, 0.15);
+}
+
+.form-label {
+  font-weight: 600;
+  color: var(--brand-green);
+  font-size: var(--fs-sm);
+  margin-bottom: 0.5rem;
+}
+
+/* === TABLES === */
+.table thead th {
+  font-weight: 700;
+  color: var(--brand-green);
+  font-size: var(--fs-sm);
+  border-bottom: 2px solid var(--border-color);
+}
+
+.table tbody td {
+  font-size: var(--fs-sm);
+  vertical-align: middle;
+}
+
+/* === UTILITY CLASSES === */
+.subtle {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.bg-soft {
+  background: var(--light-bg);
+}
+
+.text-brand {
+  color: var(--brand-green);
+}
+
+.text-accent {
+  color: var(--accent);
+}
+
+/* === RESPONSIVE ADJUSTMENTS === */
+@media (max-width: 768px) {
+  .kpi {
+    padding: 0.75rem 1rem;
+  }
+  
+  .btn-activeloop,
+  .btn-outline-activeloop {
+    padding: 0.375rem 0.75rem;
+    font-size: var(--fs-sm);
+  }
+  
+  .card {
+    margin-bottom: 1rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .page-title {
+    font-size: var(--fs-xl);
+    text-align: center;
+  }
+  
+  .kpi h3 {
+    font-size: var(--fs-xl);
+  }
+}

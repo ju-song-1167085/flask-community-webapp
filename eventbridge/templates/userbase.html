@@ -1,0 +1,357 @@
+{# Base template for logged-in pages #}
+<!DOCTYPE html>
+<html lang="en-NZ">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Language" content="en-NZ">
+    <title>{% block title %}{% endblock %} - EventBridge</title>
+
+    <!-- Bootstrap & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+
+
+
+    <!-- Shared branding (add the v parameter to avoid caching) -->
+    <link href="{{ url_for('static', filename='css/app.css') }}?v=1" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/sidebar.css') }}?v=2" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/brand-styles.css') }}?v=1" rel="stylesheet">
+
+  </head>
+  <body class="d-flex flex-column min-vh-100">
+
+    <!-- Top Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark mb-0">
+      <div class="container-fluid">
+        <!-- For Mobile: Sidebar toggle -->
+        <button class="btn btn-link text-white d-lg-none me-2" type="button" onclick="toggleSidebar(true)">
+          <i class="bi bi-list fs-4"></i>
+        </button>
+
+        <a class="navbar-brand d-flex align-items-center me-auto" href="{{ url_for('main_home') }}">
+        <div class="d-flex align-items-center gap-1 text-truncate" style="min-width:0">
+          <i class="bi bi-link-45deg ride"></i>
+          <i class="bi bi-stars sparkle" aria-label="true"></i>
+          
+          <span class="brand-text chewy d-inline text-white" style="font-size: clamp(1rem, 3vw, 1.8rem); white-space: nowrap;">EventBridge</span>
+        </div>
+			
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#topnav" aria-controls="topnav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="topnav">
+          <!-- Right navigation area -->
+
+          <!-- [MOD] Top navbar right section with overrideable block: defaults to Profile / Logout; child pages can override this block for customization -->
+          {% block navbar_right %}
+          <ul class="navbar-nav ms-auto align-items-center">
+            <li class="nav-item">
+              <a class="nav-link{{ ' active' if active_page=='home' else '' }}" href="{{ url_for('main_home') }}">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link{{ ' active' if active_page=='events' else '' }}" href="{{ url_for('events_list') }}">Browse Events</a>
+            </li>
+
+            {% if session.get('loggedin') %}
+              <li class="nav-item">
+                {% set _role = session.get('role') %}
+                {% if _role == 'participant' %}
+                  <a class="nav-link" href="{{ url_for('participant_home') }}">Dashboard</a>
+                {% elif _role == 'volunteer' %}
+                  <a class="nav-link" href="{{ url_for('volunteer_home') }}">Dashboard</a>
+                {% elif _role == 'admin' %}
+                  <a class="nav-link" href="{{ url_for('admin_home') }}">Dashboard</a>
+                {% else %}
+                  <a class="nav-link" href="{{ url_for('main_home') }}">Dashboard</a>
+                {% endif %}
+              </li>
+              <li class="nav-item">
+                <a class="nav-link{{ ' active' if active_page=='profile' else '' }}" href="{{ url_for('profile') }}">Profile</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+              </li>
+            {% else %}
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('login') }}">Login</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('signup') }}">Register</a>
+              </li>
+            {% endif %}
+          </ul>
+          {% endblock %}
+          <!-- [/MOD] -->
+
+        </div>
+      </div>
+    </nav>
+
+    {# Flash Messages - ADD THIS SECTION #}
+    <div class="container-fluid mt-3">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+
+{# Calculate Dashboard link + whether to show sidebar #}
+    {# Calculate Dashboard link + whether to show sidebar #}
+    {% set _role = session.get('role') %}
+    {% set dashboard_url =
+      url_for('participant_home') if _role=='participant'
+      else (url_for('volunteer_home') if _role=='volunteer'
+      else (url_for('admin_home') if _role=='admin'
+      else url_for('main_home'))) %}
+    {% set _show_sidebar = (hide_sidebar is not defined) and session.get('loggedin') %}
+
+    <div class="container-fluid">
+      <div class="{% if _show_sidebar %}d-flex{% endif %}">
+
+        {% if _show_sidebar %}
+        <!-- Sidebar render only when needed -->
+        <aside id="appSidebar" class="sidebar">
+      {% set _display_name = (session.get('first_name','') ~ ' ' ~ session.get('last_name',''))|trim %}
+      {% if not _display_name %}{% set _display_name = session.get('username') %}{% endif %}
+      {% if not _display_name %}{% set _display_name = 'there' %}{% endif %}
+
+      <div class="px-3 pb-2 small text-muted">
+        Hi, <strong>{{ _display_name }}</strong>
+      </div>    
+			<div class="d-none d-lg-flex align-items-center justify-content-between px-2 py-2">
+				<span class="small text-uppercase text-muted">Menu</span>
+				<button class="btn btn-sm btn-light border-0" type="button" onclick="toggleSidebarCollapsed()">
+				<i id="sidebarCollapseIcon" class="bi bi-chevron-double-left"></i>
+				</button>
+			</div>
+          	<hr class="my-2">
+
+          	<div class="scrollarea">
+            <ul class="nav nav-pills flex-column mb-3">
+              <li class="nav-item">
+                <a class="nav-link{{ ' active' if active_page=='home' else '' }}"
+                  href="{{ dashboard_url }}">
+                  <i class="bi bi-house"></i><span>Home</span>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link{{ ' active' if active_page=='events' else '' }}"
+                  href="{{ url_for('events_list') }}">
+                  <i class="bi bi-calendar-event"></i><span>Events</span>
+                </a>
+              </li>
+            </ul>
+
+            <div class="nav-section">Role Functions</div>
+
+            <!-- Participant functions (visible to all roles) -->
+            {% if _role in ['participant', 'volunteer', 'admin'] %}
+            <button class="btn btn-toggle d-inline-flex align-items-center rounded collapsed w-100 mb-1"
+                    onclick="toggleRoleSection('participant-collapse')" aria-expanded="false">
+              <i class="bi bi-person-arms-up me-2"></i>Participant
+            </button>
+            <div class="collapse" id="participant-collapse">
+              <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
+                <li><a class="link-body-emphasis d-inline-flex text-decoration-none rounded" 
+                      href="{{ url_for('participant_home') }}">My Dashboard</a></li>
+                <li><a class="link-body-emphasis d-inline-flex text-decoration-none rounded" 
+                      href="{{ url_for('participant_results') }}">My History</a></li>
+              </ul>
+            </div>
+            {% endif %}
+
+            <!-- Volunteer functions (volunteer and admin only) -->
+            {% if _role in ['volunteer','admin'] %}
+            <button class="btn btn-toggle d-inline-flex align-items-center rounded collapsed w-100 mb-1"
+                    onclick="toggleRoleSection('vol-collapse')" aria-expanded="false">
+              <i class="bi bi-person-badge me-2"></i>Volunteer
+            </button>
+            <div class="collapse" id="vol-collapse">
+              <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
+                <li><a class="link-body-emphasis d-inline-flex text-decoration-none rounded" 
+                      href="{{ url_for('volunteer_home') }}">My Dashboard</a></li>
+                <li><a class="link-body-emphasis d-inline-flex text-decoration-none rounded" 
+                      href="{{ url_for('volunteer_history') }}">My Volunteering</a></li>
+                <li><a class="link-body-emphasis d-inline-flex text-decoration-none rounded" 
+                      href="{{ url_for('my_volunteer_list') }}">Browse Roles</a></li>
+                <li>
+                <a class="link-body-emphasis d-inline-flex text-decoration-none rounded
+                          {% if active_page=='upload_results' %}active{% endif %}"
+                  href="{{ url_for('upload_results') }}">
+                  <i class="bi bi-journal-arrow-up me-2"></i>Upload Results
+                </a>
+              </li>      
+              </ul>
+            </div>
+            {% endif %}
+
+            <!-- Admin functions (admin only) -->
+            {% if _role == 'admin' %}
+            <button class="btn btn-toggle d-inline-flex align-items-center rounded collapsed w-100 mb-1"
+                    onclick="toggleRoleSection('admin-collapse')" aria-expanded="false">
+              <i class="bi bi-shield-lock me-2"></i>Admin
+            </button>
+            <div class="collapse" id="admin-collapse">
+              <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
+                <li><a class="link-body-emphasis d-inline-flex text-decoration-none rounded" 
+                      href="{{ url_for('admin_home') }}">My Dashboard</a></li>
+                <li><a class="link-body-emphasis d-inline-flex text-decoration-none rounded" 
+                      href="{{ url_for('create_event') }}">Create Event</a></li>
+                <li><a class="link-body-emphasis d-inline-flex text-decoration-none rounded" 
+                      href="{{ url_for('manage_users') }}">Manage Users</a></li>
+              </ul>
+            </div>
+            {% endif %}
+          </div>
+        </aside>
+
+        <!-- Phone cover (click to close the sidebar) -->
+        <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+        {% endif %}
+
+        <!-- Single block content: switch the class based on _show_sidebar instead of defining the block twice -->
+        <main class="flex-fill {% if _show_sidebar %}p-3 p-lg-4{% else %}container py-5{% endif %}">
+          {% block content %}{% endblock %}
+        </main>
+      </div>
+    </div>
+
+    <footer class="footer-brand-green py-3 mt-auto">
+      <div class="container text-center">
+      <p class="text-muted mb-0">
+        <i class="bi bi-stars sparkle" style="color: gold"></i>
+        <span class="brand-text chewy text-white">EventBridge</span>
+        <small class="text-white ms-1">· Community Event Platform</small>
+        <i class="bi bi-stars sparkle" style="color: gold"></i>
+      </p>
+      </div>
+    </footer>
+
+    <!-- Place it at the end of the page to avoid blocking rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+    <script>
+    function toggleSidebar(show){
+        const el = document.getElementById('appSidebar');
+        const bd = document.getElementById('sidebarBackdrop');
+        if(!el || !bd) return; 
+        const willShow = (show === undefined) ? !el.classList.contains('show') : show;
+        el.classList.toggle('show', willShow);
+        bd.classList.toggle('show', willShow);
+      }
+
+	// Desktop sidebar collapse/expand (left sidebar)
+	function toggleSidebarCollapsed(force){
+		const el = document.getElementById('appSidebar');
+		if(!el) return;
+		const willCollapse = (force === undefined) ? !el.classList.contains('collapsed') : !!force;
+		el.classList.toggle('collapsed', willCollapse);
+
+		// Change icon
+		const ico = document.getElementById('sidebarCollapseIcon');
+		if(ico){
+		ico.className = willCollapse ? 'bi bi-chevron-double-right' : 'bi bi-chevron-double-left';
+		}
+		// Remember state
+		try { localStorage.setItem('sidebar_collapsed', willCollapse ? '1' : '0'); } catch(e){}
+	}
+
+  // Toggle only when clicking on the role header
+function toggleRoleSection(targetId) {
+    const element = document.getElementById(targetId);
+    const button = document.querySelector(`[onclick*="${targetId}"]`);
+    
+    if (element.classList.contains('show')) {
+        element.classList.remove('show');
+        button.setAttribute('aria-expanded', 'false');
+        button.classList.add('collapsed');
+        // Save closed state
+        try { localStorage.setItem('role_section:' + targetId, 'closed'); } catch(e){}
+    } else {
+        element.classList.add('show');
+        button.setAttribute('aria-expanded', 'true');
+        button.classList.remove('collapsed');
+        // Save open state
+        try { localStorage.setItem('role_section:' + targetId, 'open'); } catch(e){}
+    }
+}
+
+
+	// Apply previous state on page load
+	document.addEventListener('DOMContentLoaded', function(){
+    // Restore existing sidebar collapsed state
+    try {
+        if(localStorage.getItem('sidebar_collapsed') === '1'){
+            toggleSidebarCollapsed(true);
+        }
+    } catch(e){}
+    
+    // Restore role section states
+    const roleSections = ['participant-collapse', 'vol-collapse', 'admin-collapse'];
+    roleSections.forEach(function(sectionId) {
+        try {
+            const state = localStorage.getItem('role_section:' + sectionId);
+            if (state === 'open') {
+                const element = document.getElementById(sectionId);
+                const button = document.querySelector(`[onclick*="${sectionId}"]`);
+                if (element && button) {
+                    element.classList.add('show');
+                    button.setAttribute('aria-expanded', 'true');
+                    button.classList.remove('collapsed');
+                }
+            }
+        } catch(e){}
+    });
+});
+
+	// Shared: Toggle right sidebar (aside) of any two-column container
+	function toggleAside(containerId, force){
+		const el = document.getElementById(containerId);
+		if(!el) return;
+		const willHide = (force === undefined) ? !el.classList.contains('aside-hidden') : !!force;
+		el.classList.toggle('aside-hidden', willHide);
+
+		// Change button icon (if icon is specified)
+		const ico = document.getElementById(containerId + 'Icon');
+		if(ico){
+		ico.className = willHide
+			? 'bi bi-layout-sidebar-reverse me-1'          // Expand workspace (hide right column)
+			: 'bi bi-layout-sidebar-inset-reverse me-1';   // Restore (show right column)
+		}
+
+		// Save preference based on container's memory key
+		const key = el.dataset.rememberKey;
+		if(key){
+		try { localStorage.setItem('aside_hidden:' + key, willHide ? '1' : '0'); } catch(e){}
+		}
+	}
+
+	// Restore preferences on page load
+	document.addEventListener('DOMContentLoaded', function(){
+		document.querySelectorAll('.two-col-layout[data-remember-key]').forEach(el=>{
+		const key = el.dataset.rememberKey;
+		try {
+			if(localStorage.getItem('aside_hidden:' + key) === '1'){
+			el.classList.add('aside-hidden');
+			}
+		} catch(e){}
+		});
+	});
+
+    </script>
+  </body>
+</html>

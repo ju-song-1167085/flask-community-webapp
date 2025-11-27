@@ -1,0 +1,455 @@
+{% extends "userbase.html" %}
+{% set active_page = 'volunteer_roles' %}
+{% block title %}Browse Volunteer Roles{% endblock %}
+
+{% block content %}
+<style>
+  :root{
+    --brand-green: #1E3A8A;        /* → Primary Deep Blue (navbar, headings) */
+    --brand-green-dark: #172554;   /* → Darker Blue (hover, focus) */
+    --brand-accent: #FBBF24;       /* → Gold: primary button background */
+    --brand-accent-hover: #D97706; /* → Darker Gold: button hover */
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(0,0,0,.08);
+    --muted: #6c727aff;
+    --light-bg: #f7faf8;
+    --border-color: #eef0f2ff;
+  }
+
+  .page-title { font-weight: 900; color: var(--brand-green); }
+  .card { border: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+  .card-header { 
+    background: #fff; 
+    border-bottom: 1px solid var(--border-color); 
+    font-weight: 700; 
+    color: var(--brand-green); 
+  }
+  .btn-activeloop { 
+    background: var(--accent); 
+    color: #fff; 
+    font-weight: 800; 
+    border: none; 
+  }
+  .btn-activeloop:hover { 
+    background: var(--accent-hover); 
+    color: #fff; 
+  }
+  .btn-outline-activeloop { 
+    border: 2px solid var(--brand-green); 
+    color: var(--brand-green); 
+    font-weight: 800; 
+    background: #fff; 
+  }
+  .btn-outline-activeloop:hover { 
+    background: var(--brand-green); 
+    color: #fff; 
+  }
+
+  .role-card {
+    border: 1px solid #eef0f2ff;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background: var(--light-bg);
+    height: 100%;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .role-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+  .small-muted { color: var(--muted); font-size: .9rem; }
+
+  .text-brand { color: var(--brand-green) !important; }
+  .icon-brand { color: var(--brand-green); }
+  .badge-brand { background-color: var(--brand-green) !important; color: white !important; }
+  .badge-accent { background-color: var(--accent) !important; color: white !important; }
+  .alert-brand { border-color: var(--brand-green) !important; }
+
+  /* ---- Themed Modal to match Admin Home ---- */
+  .modal-content { border: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+  .modal-header { background: #fff; border-bottom: 1px solid var(--border-color); }
+  .modal-title { color: var(--brand-green); font-weight: 800; }
+  .danger-note {
+    background: #ffebee;
+    color: #c62828;
+    border: 1px solid #ffd5d8;
+    border-radius: 12px;
+    padding: .5rem .75rem;
+  }
+</style>
+
+<div class="container py-4">
+  <!-- Title -->
+  <div class="card mb-4">
+    <div class="card-header d-flex align-items-center justify-content-between">
+      <h1 class="page-title mb-0">Browse Volunteer Roles</h1>
+      <a href="{{ url_for('volunteer_home') }}" class="btn btn-sm btn-outline-activeloop">
+        <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+      </a>
+    </div>
+    <div class="card-body">
+      <p class="text-muted mb-0">Discover available volunteer opportunities and manage your applications.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 2: Browse Available Roles -->
+  <div class="card mb-5">
+    <div class="card-header">
+      <i class="bi bi-search me-2"></i>Browse Available Volunteer Roles
+    </div>
+    <div class="card-body">
+      
+      <!-- Filters (Basic structure + role_filter) -->
+      <form method="GET" class="row g-3 mb-4">
+        <div class="col-md-2">
+          <label class="form-label">Event Type</label>
+          <select class="form-select" name="interest">
+            <option value="">All Types</option>
+            {% for event_type in event_types %}
+            <option value="{{ event_type }}" {% if current_filters.interest == event_type %}selected{% endif %}>
+              {{ event_type }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        
+        <!-- NEW: Volunteer Role Filter -->
+        <div class="col-md-2">
+          <label class="form-label">Volunteer Role</label>
+          <select class="form-select" name="role_filter">
+            <option value="">All Roles</option>
+            <option value="Event Coordinator" {% if current_filters.role_filter == 'Event Coordinator' %}selected{% endif %}>Event Coordinator</option>
+            <option value="Registration Assistant" {% if current_filters.role_filter == 'Registration Assistant' %}selected{% endif %}>Registration Assistant</option>
+            <option value="Course Marshal" {% if current_filters.role_filter == 'Course Marshal' %}selected{% endif %}>Course Marshal</option>
+            <option value="Timekeeper" {% if current_filters.role_filter == 'Timekeeper' %}selected{% endif %}>Timekeeper</option>
+            <option value="Results Recorder" {% if current_filters.role_filter == 'Results Recorder' %}selected{% endif %}>Results Recorder</option>
+            <option value="Route Setup Crew" {% if current_filters.role_filter == 'Route Setup Crew' %}selected{% endif %}>Route Setup Crew</option>
+            <option value="Pack-down Crew" {% if current_filters.role_filter == 'Pack-down Crew' %}selected{% endif %}>Pack-down Crew</option>
+            <option value="Tail Walker/Cyclist" {% if current_filters.role_filter == 'Tail Walker/Cyclist' %}selected{% endif %}>Tail Walker/Cyclist</option>
+            <option value="Photographer/Social Media Volunteer" {% if current_filters.role_filter == 'Photographer/Social Media Volunteer' %}selected{% endif %}>Photographer/Social Media Volunteer</option>
+            <option value="First Timers' Host" {% if current_filters.role_filter == 'First Timers\' Host' %}selected{% endif %}>First Timers' Host</option>
+            <option value="Safety & First Aid Support" {% if current_filters.role_filter == 'Safety & First Aid Support' %}selected{% endif %}>Safety & First Aid Support</option>
+            <option value="Volunteer Coordinator" {% if current_filters.role_filter == 'Volunteer Coordinator' %}selected{% endif %}>Volunteer Coordinator</option>
+            <option value="Bike Marshal" {% if current_filters.role_filter == 'Bike Marshal' %}selected{% endif %}>Bike Marshal</option>
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label">Location</label>
+          <select class="form-select" name="location">
+            <option value="">All Locations</option>
+            <option value="Christchurch" {% if current_filters.location == 'Christchurch' %}selected{% endif %}>Christchurch</option>
+            <option value="Queenstown" {% if current_filters.location == 'Queenstown' %}selected{% endif %}>Queenstown</option>
+            <option value="Nelson" {% if current_filters.location == 'Nelson' %}selected{% endif %}>Nelson</option>
+            <option value="Dunedin" {% if current_filters.location == 'Dunedin' %}selected{% endif %}>Dunedin</option>
+            <option value="Tekapo" {% if current_filters.location == 'Tekapo' %}selected{% endif %}>Tekapo</option>
+          </select>
+        </div>
+        
+        <div class="col-md-2">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-control" name="date" value="{{ current_filters.date or '' }}" />
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label">Time of Day</label>
+          <select class="form-select" name="time">
+            <option value="">All Times</option>
+            <option value="morning" {% if current_filters.time == 'morning' %}selected{% endif %}>
+              Morning (6:00 AM - 12:00 PM)
+            </option>
+            <option value="afternoon" {% if current_filters.time == 'afternoon' %}selected{% endif %}>
+              Afternoon (12:00 PM - 6:00 PM)
+            </option>
+            <option value="evening" {% if current_filters.time == 'evening' %}selected{% endif %}>
+              Evening (6:00 PM - 10:00 PM)
+            </option>
+          </select>
+        </div>
+
+        <div class="col-12 d-flex gap-2 justify-content-end">
+          <button type="submit" class="btn btn-activeloop">
+            <i class="bi bi-search me-1"></i>Find Events
+          </button>
+          <a href="{{ url_for('my_volunteer_page') }}" class="btn btn-outline-activeloop">
+            <i class="bi bi-arrow-clockwise me-1"></i>Reset
+          </a>
+          
+          {% if current_filters.role_filter %}
+          <span class="ms-3 text-muted">
+            <i class="bi bi-funnel-fill icon-brand me-1"></i>
+            Filtering by: <strong class="text-brand">{{ current_filters.role_filter }}</strong>
+          </span>
+          {% endif %}
+        </div>
+        <div class="col-12">
+          <div class="small-muted">Use filters to quickly find volunteer opportunities that match your schedule and preferences.</div>
+        </div>
+      </form>
+
+      {% if current_filters.role_filter or current_filters.interest or current_filters.location or current_filters.date or current_filters.time %}
+      <div class="alert alert-light alert-brand mb-4" role="alert">
+        <div class="d-flex align-items-center">
+          <i class="bi bi-funnel text-success me-2"></i>
+          <div class="flex-grow-1">
+            <strong>Active Filters:</strong>
+            {% if current_filters.role_filter %}
+              <span class="badge badge-brand ms-2">{{ current_filters.role_filter }}</span>
+            {% endif %}
+            {% if current_filters.interest %}
+              <span class="badge badge-accent ms-2">{{ current_filters.interest }}</span>
+            {% endif %}
+            {% if current_filters.location %}
+              <span class="badge bg-success ms-2">📍 {{ current_filters.location }}</span>
+            {% endif %}
+            {% if current_filters.date %}
+              <span class="badge bg-warning ms-2">📅 {{ current_filters.date }}</span>
+            {% endif %}
+            {% if current_filters.time %}
+              <span class="badge bg-secondary ms-2">🕒 {{ current_filters.time|title }}</span>
+            {% endif %}
+          </div>
+          <a href="{{ url_for('my_volunteer_page') }}" class="btn btn-sm btn-outline-secondary">
+            Clear All
+          </a>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Available Events with Roles -->
+      {% if upcoming_events %}
+        {% for event in upcoming_events %}
+        <div class="card mb-4 border">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="mb-1">{{ event.event.event_title }}</h5>
+              <small class="small-muted">{{ event.event.event_location }} • {{ event.event.event_type }}</small>
+              
+              <!-- If user already applied for this event, show a branded info + a THEMED modal trigger -->
+              {% if event.user_applied %}
+                <div class="mt-1 d-flex align-items-center justify-content-between">
+                  <span class="badge bg-warning text-dark">
+                    <i class="bi bi-check-circle me-1"></i>Applied for: {{ event.user_applied.role_name }}
+                  </span>
+
+                  <!-- Trigger a themed modal instead of native confirm() -->
+                  <button type="button"
+                          class="btn btn-outline-danger btn-sm ms-2"
+                          data-bs-toggle="modal"
+                          data-bs-target="#confirmVolunteerCancelModal"
+                          data-action="{{ url_for('cancel_volunteer_application', assignment_id=event.user_applied.assignment_id) }}"
+                          data-event="{{ event.event.event_title|e }}"
+                          data-role="{{ event.user_applied.role_name|e }}">
+                    <i class="bi bi-x-circle me-1"></i>Cancel Application
+                  </button>
+                </div>
+              {% endif %}
+            </div>
+            <div class="text-end">
+              <div class="fw-bold">{{ event.event.event_date.strftime('%d %b %Y') if event.event.event_date else 'TBD' }}</div>
+              <small class="text-muted">{{ event.event.event_time }}</small>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <p class="text-muted mb-3">{{ event.event.event_description[:150] }}{% if event.event.event_description|length > 150 %}...{% endif %}</p>
+            
+            <h6 class="mb-3"><i class="bi bi-person-badge me-1"></i>Available Volunteer Roles:</h6>
+            
+            {% if not event.user_applied %}
+              <div class="row g-3">
+                {% for role in event.available_roles %}
+                {% set total = role.required_count or 0 %}
+                {% set filled = role.current_count or 0 %}
+                {% set left = total - filled %}
+                <div class="col-md-6">
+                  <div class="role-card">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                      <h6 class="mb-1 text-primary">{{ role.role_name }}</h6>
+                      <span class="badge bg-success">{{ left }} spots left</span>
+                    </div>
+                    {% if role.role_description %}
+                      <p class="small text-muted mb-3">{{ role.role_description[:100] }}{% if role.role_description|length > 100 %}...{% endif %}</p>
+                    {% endif %}
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                      <small class="text-muted">{{ filled }}/{{ total }} filled</small>
+                      {% if left > 0 %}
+                        <form method="POST" action="{{ url_for('apply_volunteer_role') }}" class="d-inline">
+                          <input type="hidden" name="event_role_id" value="{{ role.event_role_id }}">
+                          <button type="submit" class="btn btn-sm btn-activeloop rounded-pill">
+                            <i class="bi bi-hand-thumbs-up me-1"></i>Apply
+                          </button>
+                        </form>
+                      {% else %}
+                        <button class="btn btn-sm btn-secondary rounded-pill" disabled>Full</button>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="text-center py-5">
+          <i class="bi bi-search text-muted" style="font-size: 3rem;"></i>
+          <h5 class="mt-3 text-muted">No Available Roles Found</h5>
+          {% if current_filters.role_filter or current_filters.interest or current_filters.location or current_filters.date or current_filters.time %}
+            <p class="text-muted">No events match your search criteria. Try adjusting your filters!</p>
+          {% else %}
+            <p class="text-muted">There are currently no volunteer opportunities available. Check back later!</p>
+          {% endif %}
+          <a href="{{ url_for('my_volunteer_page') }}" class="btn btn-outline-activeloop">
+            <i class="bi bi-arrow-clockwise me-1"></i>Clear Filters
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- SECTION 1: My Upcoming Volunteer Roles -->
+  {% if upcoming_roles %}
+  <div class="card mb-4">
+    <div class="card-header">
+      <i class="bi bi-calendar-event me-2"></i>My Upcoming Volunteer Roles
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-borderless align-middle">
+          <thead class="border-bottom">
+            <tr class="text-muted">
+              <th>Event</th>
+              <th>Role</th>
+              <th>Date & Time</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for role in upcoming_roles %}
+            <tr class="border-bottom">
+              <td>
+                <strong>{{ role.event_title }}</strong><br>
+                <small class="small-muted">{{ role.event_location }} • {{ role.event_type }}</small>
+              </td>
+              <td>
+                <span class="fw-semibold text-primary">{{ role.role_name }}</span>
+              </td>
+              <td>
+                <div>{{ role.event_date.strftime('%d %b, %Y') if role.event_date else 'TBD' }}</div>
+                {% if role.event_time %}
+                <small class="text-muted">{{ role.event_time }}</small>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <!-- Themed modal trigger for cancel (replaces native confirm) -->
+                <button type="button"
+                        class="btn btn-sm btn-outline-danger"
+                        data-bs-toggle="modal"
+                        data-bs-target="#confirmVolunteerCancelModal"
+                        data-action="{{ url_for('cancel_volunteer_application', assignment_id=role.volunteer_assignment_id) }}"
+                        data-event="{{ role.event_title|e }}"
+                        data-role="{{ role.role_name|e }}">
+                  <i class="bi bi-x-circle me-1"></i>Cancel
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- SECTION 3: Past Volunteer Roles -->
+  {% if past_roles %}
+  <div class="card">
+    <div class="card-header">
+      <i class="bi bi-clock-history me-2"></i>Past Volunteer Roles
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-borderless align-middle">
+          <thead class="border-bottom">
+            <tr class="text-muted">
+              <th>Event</th>
+              <th>Role</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for role in past_roles %}
+            <tr>
+              <td>
+                <strong>{{ role.event_title }}</strong><br>
+                <small class="small-muted">{{ role.event_location }} • {{ role.event_type }}</small>
+              </td>
+              <td>{{ role.role_name }}</td>
+              <td>{{ role.event_date.strftime('%d %b %Y') if role.event_date else 'TBD' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if not upcoming_roles and not past_roles %}
+  <div class="card">
+      <div class="card-body text-center py-5">
+        <i class="bi bi-calendar-plus text-muted" style="font-size: 3rem;"></i>
+        <h5 class="mt-3 text-muted">No Volunteer Roles Yet</h5>
+        <p class="text-muted mb-4">You haven't signed up for any volunteer roles. Browse available opportunities above!</p>
+      </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<!-- === Themed Bootstrap modal for "Cancel application" (shared) === -->
+<div class="modal fade" id="confirmVolunteerCancelModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered">
+    <!-- We submit this form; 'action' will be set dynamically -->
+    <form class="modal-content" method="post" id="volCancelForm" action="">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-x-octagon me-2"></i>Cancel this volunteer application?</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="mb-2">You are about to cancel:</div>
+        <div class="fw-bold" style="color: var(--brand-green);" id="volCancelEvent">—</div>
+        <div class="small mt-1">
+          Role: <span class="fw-semibold" id="volCancelRole">—</span>
+        </div>
+        <div class="danger-note mt-3">
+          This will remove your application for this role in the selected event.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep it</button>
+        <button type="submit" class="btn btn-danger">Yes, cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Hook modal open: inject form action and labels from the trigger button's data-attributes.
+  document.getElementById('confirmVolunteerCancelModal')?.addEventListener('show.bs.modal', function (ev) {
+    const btn   = ev.relatedTarget;
+    const action= btn?.getAttribute('data-action') || '';
+    const title = btn?.getAttribute('data-event')  || '';
+    const role  = btn?.getAttribute('data-role')   || '';
+    this.querySelector('#volCancelForm').action = action;
+    this.querySelector('#volCancelEvent').textContent = title;
+    this.querySelector('#volCancelRole').textContent  = role;
+  });
+</script>
+{% endblock %}

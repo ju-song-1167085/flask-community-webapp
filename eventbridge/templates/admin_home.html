@@ -1,0 +1,273 @@
+{% extends 'userbase.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+{% set active_page = 'home' %}
+
+{% block content %}
+<style>
+  :root{
+    --brand-green: #1E3A8A;        /* → Primary Deep Blue (navbar, headings) */
+    --brand-green-dark: #172554;   /* → Darker Blue (hover, focus) */
+    --brand-accent: #FBBF24;       /* → Gold: primary button background */
+    --brand-accent-hover: #D97706; /* → Darker Gold: button hover */
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(0,0,0,.08);
+    --muted: #6c727aff;
+    --light-bg: #f7faf8;
+    --border-color: #eef0f2ff;
+  }
+
+  .page-title { font-weight: 900; color: var(--brand-green); }
+  .card { border: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+  .card-header { background: #fff; border-bottom: 1px solid var(--border-color); font-weight: 700; color: var(--brand-green); }
+  .kpi { border-radius: var(--radius); padding: 12px 16px; text-align: center; background: #fff; }
+  .kpi h3 { margin: 4px 0 1px; color: var(--brand-green); font-weight: 800; }
+  .kpi small { color: var(--muted); }
+  .kpi i { margin-bottom: 2px; }
+  .btn-activeloop { background: var(--accent); color: #fff; font-weight: 700; border: none; }
+  .btn-activeloop:hover { background: var(--accent-hover); color: #fff; }
+  .btn-outline-activeloop { border: 2px solid var(--brand-green); color: var(--brand-green); font-weight: 700; background: #fff; }
+  .btn-outline-activeloop:hover { background: var(--brand-green); color: #fff; border-color: var(--brand-green); }
+
+  .badge-ok { background: #e8f5e9; color: #2e7d32; }
+  .badge-warn { background: #fff8e1; color: #8a5800; }
+  .badge-danger-soft { background: #ffebee; color: #c62828; }
+
+  .subtle { color: var(--muted); }
+  .table thead th { font-weight: 700; color: var(--brand-green); }
+  .bg-soft { background: var(--light-bg); }
+
+  /* ---- Modal look & feel (match manage_users) ---- */
+  .modal-content { border: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+  .modal-header { background: #fff; border-bottom: 1px solid var(--border-color); }
+  .modal-title { color: var(--brand-green); font-weight: 800; }
+  .danger-note {
+    background: #ffebee;
+    color: #c62828;
+    border: 1px solid #ffd5d8;
+    border-radius: 12px;
+    padding: .5rem .75rem;
+  }
+</style>
+
+<div class="container-fluid py-4">
+
+  <!-- Page title -->
+  <div class="card mb-4">
+    <div class="card-header d-flex align-items-center justify-content-between">
+      <h1 class="page-title mb-0">Admin Dashboard</h1>
+      <div class="d-flex gap-2"></div>
+    </div>
+    <div class="card-body">
+      <p class="text-muted mb-0">Manage events, users, and monitor platform activity from your central control panel.</p>
+    </div>
+  </div>
+
+  <!-- KPI cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="kpi">
+        <i class="bi bi-people text-primary fs-4"></i>
+        <h3>{{ total_users|default(0)|int }}</h3>
+        <small>Total Users</small>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="kpi">
+        <i class="bi bi-calendar-event text-success fs-4"></i>
+        <h3>{{ total_active|default(0)|int }}</h3>
+        <small>Active Events</small>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="kpi">
+        <i class="bi bi-person-arms-up text-info fs-4"></i>
+        <h3>{{ total_participants|default(0)|int }}</h3>
+        <small>Participants</small>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="kpi">
+        <i class="bi bi-heart text-warning fs-4"></i>
+        <h3>{{ total_volunteer|default(0)|int }}</h3>
+        <small>Volunteers</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Events management -->
+  <div class="row g-4">
+    <div class="col-12">
+      <div class="card mb-4">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <span>Upcoming Events Management</span>
+          <div class="d-flex gap-2">
+            <a href="{{ url_for('create_event') }}" class="btn btn-sm btn-activeloop">
+              <i class="bi bi-plus-circle me-1"></i>New Event
+            </a>
+            <a href="{{ url_for('manage_users') }}" class="btn btn-sm btn-activeloop">
+              <i class="bi bi-people me-1"></i>Manage Users
+            </a>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Event</th>
+                  <th>Date & Time</th>
+                  <th>Participants</th>
+                  <th>Volunteers</th>
+                  <th>Status</th>
+                  <th class="text-end">Edit/Cancel</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for event in events %}
+                {% set reg  = event.registered_count|default(0)|int %}
+                {% set cap  = event.max_participants|default(0)|int %}
+                {% set vol  = event.volunteer_count|default(0)|int %}
+                {% set vreq = event.required_volunteers|default(0)|int %}
+
+                <tr>
+                  <td>
+                    <strong>{{ event.event_title }}</strong><br>
+                    <span class="subtle">
+                      {{ event.event_location|default('') }}
+                      {% if event.event_location and event.event_type %} · {% endif %}
+                      {{ event.event_type|default('') }}
+                    </span>
+                  </td>
+
+                  <td>{{ event.nz_date|default('TBA') }}, {{ event.nz_time|default('12:00 AM') }}</td>
+
+                  <td>
+                    {% if cap > 0 and reg >= cap %}
+                      <span class="badge text-bg-secondary">{{ reg }} / {{ cap }}</span>
+                    {% elif cap > 0 and reg >= (cap * 0.8) %}
+                      <span class="badge badge-warn">{{ reg }} / {{ cap }}</span>
+                    {% else %}
+                      <span class="badge badge-ok">
+                        {{ reg }} / {{ cap if cap > 0 else '—' }}
+                      </span>
+                    {% endif %}
+                  </td>
+
+                  <td>
+                    {% if vreq > 0 and vol >= vreq %}
+                      <span class="badge badge-ok">{{ vol }} / {{ vreq }}</span>
+                    {% else %}
+                      <span class="badge badge-warn">{{ vol }} / {{ vreq }}</span>
+                    {% endif %}
+                    {% if event.status == 'scheduled' and event.event_date and event.event_date >= today_date %}
+                      <a href="{{ url_for('edit_volunteer', event_id=event.event_id) }}"
+                        class="btn btn-sm btn-outline-primary ms-2" title="Edit volunteers">
+                        <i class="bi bi-pencil"></i>
+                      </a>
+                    {% endif %}
+                  </td>
+                  
+                  <td>
+                    <!-- UPDATED STATUS LOGIC WITH SMART DATE DETECTION -->
+                    {% if event.status == 'scheduled' %}
+                      {% if event.event_date and event.event_date < today_date %}
+                        <span class="badge text-bg-secondary">Inactive</span>
+                      {% else %}
+                        <span class="badge text-bg-primary">Active</span>
+                      {% endif %}
+                    {% elif event.status == 'completed' %}
+                      <span class="badge text-bg-secondary">Inactive</span>
+                    {% elif event.status == 'cancelled' %}
+                      <span class="badge text-bg-danger">Cancelled</span>
+                    {% else %}
+                      <span class="badge text-bg-secondary">{{ event.status|default('—')|title }}</span>
+                    {% endif %}
+                  </td>
+
+                  <td class="text-end">
+                    <!-- FIXED: Only show edit/cancel for future scheduled events -->
+                    {% if event.status == 'scheduled' and event.event_date and event.event_date >= today_date %}
+                      <a href="{{ url_for('edit_event_page', event_id=event.event_id) }}"
+                         class="btn btn-sm btn-outline-primary me-1" title="Edit event">
+                        <i class="bi bi-pencil"></i>
+                      </a>
+
+                      <!-- Trigger themed modal (same palette as manage_users) -->
+                      <button type="button"
+                              class="btn btn-sm btn-outline-danger"
+                              title="Cancel event"
+                              data-bs-toggle="modal"
+                              data-bs-target="#confirmCancelModal"
+                              data-action="{{ url_for('cancel_event', event_id=event.event_id) }}"
+                              data-title="{{ event.event_title|e }}">
+                        <i class="bi bi-x-circle"></i>
+                      </button>
+                    {% else %}
+                      <a href="{{ url_for('event_results', event_id=event.event_id) }}" 
+                         class="btn btn-sm btn-outline-info" title="View results">
+                        <i class="bi bi-bar-chart"></i>
+                      </a>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="6" class="text-center text-muted py-4">
+                    <i class="bi bi-calendar-x fs-4 d-block mb-2"></i>
+                    No events found.
+                    <a href="{{ url_for('create_event') }}" class="text-decoration-none">Create your first event!</a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <small class="subtle">
+            Manage events effectively. Create new events or edit existing ones using the action buttons.
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Themed Bootstrap modal for "Cancel event" -->
+<div class="modal fade" id="confirmCancelModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" id="cancelForm" action="">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-x-octagon me-2"></i>Cancel event?</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="mb-2">You are about to cancel:</div>
+        <div class="fw-bold" style="color: var(--brand-green);" id="modalEventTitle">—</div>
+        <div class="danger-note mt-3">
+          This will mark the event as <strong>cancelled</strong> and also cancel
+          <em>registered participants</em> and <em>accepted volunteers</em>.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep event</button>
+        <button type="submit" class="btn btn-danger">Yes, cancel it</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Fill form action and title when modal shows
+  document.getElementById('confirmCancelModal')?.addEventListener('show.bs.modal', function (ev) {
+    const btn   = ev.relatedTarget;
+    const action= btn?.getAttribute('data-action') || '';
+    const title = btn?.getAttribute('data-title')  || '';
+    this.querySelector('#cancelForm').action = action;
+    this.querySelector('#modalEventTitle').textContent = title;
+  });
+</script>
+{% endblock %}

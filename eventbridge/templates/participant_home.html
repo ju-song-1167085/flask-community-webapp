@@ -1,0 +1,255 @@
+{% extends 'userbase.html' %}
+{% block title %}Participant Dashboard{% endblock %}
+{% set active_page = 'home' %}
+
+{% block content %}
+<style>
+  :root{
+    --brand-green: #1E3A8A;        /* → Primary Deep Blue (navbar, headings) */
+    --brand-green-dark: #172554;   /* → Darker Blue (hover, focus) */
+    --brand-accent: #FBBF24;       /* → Gold: primary button background */
+    --brand-accent-hover: #D97706; /* → Darker Gold: button hover */
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(0,0,0,.08);
+    --muted: #6c727aff;
+    --light-bg: #f7f8faff;
+    --border-color: #eeeef2ff;
+  }
+  .page-title { font-weight: 900; color: var(--brand-green); }
+  .card { border: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+  .card-header { background: #fff; border-bottom: 1px solid var(--border-color); font-weight: 700; color: var(--brand-green); }
+  .btn-activeloop { background: var(--accent); color: #fff; font-weight: 700; border: none; }
+  .btn-activeloop:hover { background: var(--accent-hover); color: #fff; }
+  .btn-outline-activeloop { border: 2px solid var(--brand-green); color: var(--brand-green); font-weight: 700; background: #fff; }
+  .btn-outline-activeloop:hover { background: var(--brand-green); color: #fff; border-color: var(--brand-green); }
+  .form-control, .form-select { border-radius: 10px; }
+  .table thead th { font-weight: 700; color: var(--brand-green); }
+  .small-muted { color: var(--muted); font-size: .9rem; }
+</style>
+
+<div class="container py-4">
+  <div class="row g-4" id="pageLayout" data-remember-key="{{ _role }}:{{ active_page }}">
+
+    <div class="col-12">
+      <div class="card mb-4">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <h1 class="page-title mb-0">Participant Dashboard</h1>
+          <div class="d-flex align-items-center gap-2">
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="text-muted mb-0">Welcome back! Here's your fitness journey overview.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2) Upcoming Events -->
+    <div class="col-12">
+      <div class="card mb-4">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <span>Upcoming Events</span>
+          <a href="{{ url_for('events_list') }}" class="btn btn-sm btn-outline-activeloop">
+            <i class="bi bi-calendar-event me-1"></i>View All Events
+          </a>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table align-middle table-hover">
+              <thead class="table-light">
+                <tr>
+                  <th>Event</th>
+                  <th>Date &amp; Time</th>
+                  <th>Location</th>
+                  <th>Type</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for e in upcoming_events %}
+                <tr>
+                  <td><strong>{{ e.event_title }}</strong></td>
+                  <td>
+                    {# Display DD/MM/YYYY HH:MM #}
+                    {% set ds = e.event_date|string %}
+                    {% set parts = ds.split('-') %}
+                    {% if parts|length == 3 %}
+                      {{ parts[2] }}/{{ parts[1] }}/{{ parts[0] }}
+                    {% else %}
+                      {{ ds }}
+                    {% endif %}
+                    {{ (e.event_time|string)[:5] if e.event_time else '' }}
+                  </td>
+                  <td>{{ e.event_location }}</td>
+                  <td>{{ e.event_type }}</td>
+                  <td class="text-end">
+                    <a class="btn btn-sm btn-outline-activeloop"
+                       href="{{ url_for('event_detail', event_id=e.event_id) }}">
+                      <i class="bi bi-eye me-1"></i> Details
+                    </a>
+                  </td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="5" class="text-center text-muted">No events found.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if current_filters.type or current_filters.location or current_filters.date %}
+            <small class="small-muted">Filters applied:
+              {% if current_filters.type %}Type={{ current_filters.type }}{% endif %}
+              {% if current_filters.location %} {{ ' • ' if current_filters.type }}Location={{ current_filters.location }}{% endif %}
+              {% if current_filters.date %} {{ ' • ' if current_filters.type or current_filters.location }}Date={{ current_filters.date }}{% endif %}
+            </small>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- 3) My Registered Events -->
+    <div class="col-12">
+      <div class="card mb-4">
+        <div class="card-header">My Registered Events</div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Event</th>
+                  <th>Date &amp; Time</th>
+                  <th>Location</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in my_regs %}
+                <tr>
+                  <td>
+                    <a class="fw-bold text-decoration-none"
+                      href="{{ url_for('event_detail', event_id=r.event_id) }}">
+                      {{ r.event_title }}
+                    </a>
+                  </td>
+                  <td>
+                    {# Display DD/MM/YYYY HH:MM #}
+                    {% set ds = r.event_date|string %}
+                    {% set p = ds.split('-') %}
+                    {% if p|length == 3 %}{{ p[2] }}/{{ p[1] }}/{{ p[0] }}{% else %}{{ ds }}{% endif %}
+                    {{ (r.event_time|string)[:5] if r.event_time else '' }}
+                  </td>
+                  <td>{{ r.event_location }}</td>
+                  <td>{{ r.event_type }}</td>
+                  <td>
+                    {% if r.reg_status == 'registered' %}
+                      <span class="badge rounded-pill bg-success-subtle text-success-emphasis">Registered</span>
+                    {% elif r.reg_status == 'attended' %}
+                      <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">Attended</span>
+                    {% else %}
+                      <span class="badge rounded-pill bg-light text-muted">{{ r.reg_status }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="5" class="text-center text-muted">No upcoming events registered.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <small class="text-muted">Click an event name to view details.</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4) My Event History (Past Events) -->
+    <div class="col-12">
+      <div class="card mb-4">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <span>My Event History</span>
+          {% if past_events_total > 3 %}
+            <small class="text-muted">{{ past_events_total }} total events</small>
+          {% endif %}
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Event</th>
+                  <th>Date &amp; Time</th>
+                  <th>Location</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th class="text-center">Results</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in past_events %}
+                <tr>
+                  <td>
+                    <a class="fw-bold text-decoration-none"
+                      href="{{ url_for('event_detail', event_id=r.event_id) }}">
+                      {{ r.event_title }}
+                    </a>
+                  </td>
+                  <td>
+                    {# Display DD/MM/YYYY HH:MM #}
+                    {% set ds = r.event_date|string %}
+                    {% set p = ds.split('-') %}
+                    {% if p|length == 3 %}{{ p[2] }}/{{ p[1] }}/{{ p[0] }}{% else %}{{ ds }}{% endif %}
+                    {{ (r.event_time|string)[:5] if r.event_time else '' }}
+                  </td>
+                  <td>{{ r.event_location }}</td>
+                  <td>{{ r.event_type }}</td>
+                  <td>
+                    {% if r.reg_status == 'attended' %}
+                      <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">Attended</span>
+                    {% elif r.reg_status == 'registered' %}
+                      <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">Registered</span>
+                    {% else %}
+                      <span class="badge rounded-pill bg-light text-muted">{{ r.reg_status }}</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-center">
+                    {% if r.has_results %}
+                      <a href="{{ url_for('participant_results') }}?event_id={{ r.event_id }}" 
+                         class="btn btn-sm btn-outline-activeloop">
+                        <i class="bi bi-trophy me-1"></i> View Results
+                      </a>
+                    {% else %}
+                      <small class="text-muted">No Results</small>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="6" class="text-center text-muted">No past events found.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          
+          {% if past_events_total > 3 %}
+            <div class="text-center mt-3">
+              <a href="{{ url_for('participant_home', show_all_past='true') }}" 
+                 class="btn btn-outline-activeloop">
+                <i class="bi bi-clock-history me-1"></i>
+                Show More Events ({{ past_events_total - 3 }} more)
+              </a>
+            </div>
+          {% endif %}
+          
+          {% if past_events %}
+            <small class="text-muted">Showing {{ past_events|length }} of {{ past_events_total }} past events.</small>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div> <!-- /row -->
+</div> <!-- /container -->
+{% endblock %}

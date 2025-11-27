@@ -1,0 +1,160 @@
+{% extends 'userbase.html' %}
+{% block title %}Volunteer Dashboard{% endblock %}
+{% set active_page = 'home' %}
+
+{# --- New Zealand date format helper (DD/MM/YYYY) --- #}
+{% macro nz_date(d) %}
+  {% if d %}
+    {% if d.strftime is defined %}
+      {{ d.strftime('%d/%m/%Y') }}
+    {% else %}
+      {% set s = d|string %}
+      {% set p = s.replace('-', '/').split('/') %}
+      {% if p|length == 3 and p[0]|length == 4 %}{{ p[2] }}/{{ p[1] }}/{{ p[0] }}{% else %}{{ s }}{% endif %}
+    {% endif %}
+  {% endif %}
+{% endmacro %}
+
+{% block content %}
+<style>
+:root{ --brand-green-2: #1e2d5eff; --brand-orange-1: #D97706; }
+.page-title { font-weight: 900; color: var(--brand-green); }
+.btn-brand{background:var(--brand-orange-1); color:#fff; font-weight:600; border-radius:999px; border:0}
+.btn-brand:hover{filter:brightness(.95); color:#fff}
+.btn-outline-brand{border:2px solid var(--brand-green-2); color:var(--brand-green-2); background:#fff; font-weight:600; border-radius:999px}
+.btn-outline-brand:hover{background:var(--brand-green-2); color:#fff}
+.small-muted{color: #6c727aff; font-size:.9rem}
+
+.stats-card {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.08);
+  padding: 2rem;
+  text-align: center;
+  border: none;
+}
+.stats-card h3 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+  color: var(--brand-green-2);
+}
+</style>
+
+<div class="container py-4">
+
+  <div class="card mb-4">
+    <div class="card-header d-flex align-items-center justify-content-between">
+      <h1 class="page-title mb-0"> Volunteer Dashboard</h1>
+      <div class="d-flex gap-2">
+      </div>
+    </div>
+    <div class="card-body">
+      <p class="text-muted mb-0">Welcome to your volunteer center. Manage your roles and track your community service contributions.</p>
+    </div>
+  </div>
+  
+
+  {# Quick Stats #}
+  <div class="row g-4 mb-5">
+    <div class="col-md-4">
+      <div class="stats-card">
+        <h3>{{ upcoming_count }}</h3>
+        <div class="fw-bold text-success">Upcoming Roles</div>
+        <small class="text-muted">Your confirmed volunteer assignments</small>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stats-card">
+        <h3>{{ available_count }}</h3>
+        <div class="fw-bold text-primary">Available Roles</div>
+        <small class="text-muted">Open positions you can apply for</small>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stats-card">
+        <h3>{{ latest_events|length }}</h3>
+        <div class="fw-bold text-warning">Upcoming Events</div>
+        <small class="text-muted">Events you can volunteer for</small>
+      </div>
+    </div>
+  </div>
+
+  {# Quick Actions #}
+  <div class="row g-4 mb-5">
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center p-4">
+          <i class="bi bi-search text-primary" style="font-size: 3rem;"></i>
+          <h5 class="mt-3 mb-2">Find & Manage Volunteer Roles</h5>
+          <p class="text-muted mb-4">Browse available opportunities and manage your volunteer schedule</p>
+          <a href="{{ url_for('my_volunteer_page') }}" class="btn btn-brand btn-lg">
+            <i class="bi bi-arrow-right me-2"></i>Browse Roles
+          </a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center p-4">
+          <i class="bi bi-clock-history text-success" style="font-size: 3rem;"></i>
+          <h5 class="mt-3 mb-2">View Your Volunteer History</h5>
+          <p class="text-muted mb-4">Track your community service contributions and achievements</p>
+          <a href="{{ url_for('volunteer_history') }}" class="btn btn-outline-brand btn-lg">
+            <i class="bi bi-bar-chart me-2"></i>View History
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# Next 3 Volunteer Assignments (Summary) #}
+  {% if my_schedule %}
+  <div class="card shadow-sm mb-4 rounded-4 border-0">
+    <div class="card-header bg-white border-0 border-bottom d-flex align-items-center justify-content-between">
+      <span class="fw-bold text-brand">Your Next Volunteer Assignments</span>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        {% for s in my_schedule[:3] %}
+        {% set _status = (s.status or '')|lower %}
+        <div class="col-md-4">
+          <div class="border rounded p-3 h-100" style="background: #f7faf8;">
+            <h6 class="text-primary mb-1">{{ s.event_title }}</h6>
+            <p class="small text-muted mb-2">{{ s.role_name }}</p>
+            <div class="d-flex justify-content-between align-items-center">
+              <small class="text-muted">{{ nz_date(s.event_date) }}</small>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {# Race Results (for volunteers who can upload) #}
+  <div class="card shadow-sm rounded-4 border-0">
+    <div class="card-header bg-white border-0 border-bottom">
+      <span class="fw-bold text-brand">
+        <i class="bi bi-upload me-2"></i>Race Results Management
+      </span>
+    </div>
+    <div class="card-body">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <h6>Upload Race Results</h6>
+          <p class="text-muted mb-md-0">Upload timing data and generate reports for completed events</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+          <a class="btn btn-outline-brand" href="{{ url_for('upload_results') }}">
+            <i class="bi bi-cloud-upload me-1"></i>Upload Results
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

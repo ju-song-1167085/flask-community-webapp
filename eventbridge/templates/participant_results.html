@@ -1,0 +1,153 @@
+{% extends "userbase.html" %}
+{% set active_page = 'results' %}
+{% block title %}My Results{% endblock %}
+
+{% block content %}
+<style>
+  :root{
+    --brand-green: #1E3A8A;        /* → Primary Deep Blue (navbar, headings) */
+    --brand-green-dark: #172554;   /* → Darker Blue (hover, focus) */
+    --brand-accent: #FBBF24;       /* → Gold: primary button background */
+    --brand-accent-hover: #D97706; /* → Darker Gold: button hover */
+    --radius: 14px; 
+    --shadow:0 10px 30px rgba(0,0,0,.08);
+    --muted: #6c727aff;
+  }
+  .page-title{font-weight:900;color:var(--brand-green)}
+  .card{border:0;border-radius:var(--radius);box-shadow:var(--shadow)}
+  .status-available{color: #2f487dff;background: #e6edf4ff;padding:.25rem .75rem;border-radius:50px;font-weight:600;font-size:.9rem}
+  .status-pending{color: #6c737dff;background: #eff2f6;padding:.25rem .75rem;border-radius:50px;font-weight:600;font-size:.9rem}
+  .status-dnf{color: #dc3545;background: #f8d7da;padding:.25rem .75rem;border-radius:50px;font-weight:600;font-size:.9rem}
+  .table thead th{font-weight:700;color:var(--brand-green)}
+  .btn-outline-activeloop{border:2px solid var(--brand-green);color:var(--brand-green);font-weight:700;background:#fff}
+  .btn-outline-activeloop:hover{background:var(--brand-green);color: #fff;border-color:var(--brand-green)}
+</style>
+
+<div class="container py-4">
+  <div class="card mb-4">
+      <div class="card-header d-flex align-items-center justify-content-between">
+          <h1 class="page-title mb-0">My Race Results
+          </h1>
+          <div class="d-flex gap-2">
+              <a href="{{ url_for('participant_home') }}" class="btn btn-sm btn-outline-activeloop">
+                  <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+              </a>
+          </div>
+      </div>
+      <div class="card-body">
+          <p class="text-muted mb-0">View results for the events you participated in.</p>
+      </div>
+  </div>
+
+  {% if results and results|length > 0 %}
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-borderless align-middle">
+        <thead class="border-bottom">
+          <tr class="text-muted">
+            <th>Event</th>
+            <th>Date</th>
+            <th>Start</th>
+            <th>Finish</th>
+            <th>Total</th>
+            <th>Rank</th>
+            <th class="text-center">Event Results</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in results %}
+          <tr>
+            <td>
+              <strong>{{ r.event_name }}</strong><br>
+              <small class="text-muted">{{ r.location }}</small>
+            </td>
+
+            {# Safe date render: handle None or string gracefully (NZ: DD/MM/YYYY) #}
+            <td>
+              {% if r.date %}
+                {% if r.date.strftime is defined %}
+                  {{ r.date.strftime('%d/%m/%Y') }}
+                {% else %}
+                  {# handle 'YYYY-MM-DD' string #}
+                  {% set p = (r.date|string).split('-') %}
+                  {% if p|length == 3 %}{{ p[2] }}/{{ p[1] }}/{{ p[0] }}{% else %}{{ r.date }}{% endif %}
+                {% endif %}
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+
+            <td>
+              {% if r.start_time and r.start_time.strftime is defined %}
+                {{ r.start_time.strftime('%H:%M:%S') }}
+              {% elif r.start_time %}
+                {{ r.start_time }}
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+
+            <td>
+              {% if r.end_time and r.end_time.strftime is defined %}
+                {{ r.end_time.strftime('%H:%M:%S') }}
+              {% elif r.end_time %}
+                {{ r.end_time }}
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+
+            <td>
+              {% if r.total_time %}
+                {{ r.total_time }}
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+
+            <td>
+              {% if r.overall_rank %}
+                #{{ r.overall_rank }}
+              {% elif r.start_time or r.end_time or r.total_time %}
+                <span class="text-muted">Processing...</span>
+              {% else %}
+                <span class="text-muted">Results Not Yet Available</span><br>
+                <small class="text-muted">Expected: {{ r.expected_results_date or 'TBA' }}</small>
+              {% endif %}
+            </td>
+
+            <td class="text-center">
+              {% if r.status == 'Available' %}
+                <a href="{{ url_for('event_results', event_id=r.event_id) }}" 
+                   class="btn btn-sm btn-outline-activeloop">
+                  <i class="bi bi-list-ol me-1"></i> View All Results
+                </a>
+              {% else %}
+                <small class="text-muted">
+                  Results pending
+                  {% if r.expected_results_date %}
+                    <br>Expected: {{ r.expected_results_date }}
+                  {% endif %}
+                </small>
+              {% endif %}
+            </td>      
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+          <i class="bi bi-trophy text-muted" style="font-size: 3rem;"></i>
+          <h5 class="mt-3 text-muted">No Race Results</h5>
+          <p class="text-muted mb-4">Start participating in events to see your race results!</p>
+          <a href="{{ url_for('events_list') }}" class="btn btn-activeloop">
+            <i class="bi bi-search me-2"></i>Find Events
+          </a>
+        </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'userbase.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{# Set the active page to be highlighted in the navigation bar. #}
+{% set active_page = 'home' %}
+
+{% block content %}
+<style>
+  :root{
+    --brand-green: #1E3A8A;        /* → Primary Deep Blue (navbar, headings) */
+    --brand-green-dark: #172554;   /* → Darker Blue (hover, focus) */
+    --brand-accent: #FBBF24;       /* → Gold: primary button background */
+    --brand-accent-hover: #D97706; /* → Darker Gold: button hover */
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(0,0,0,.08);
+    --muted: #6c727aff;
+    --light-bg: #f7faf8;
+    --border-color: #eef0f2ff;
+  }
+  
+  .page-title { font-weight: 900; color: var(--brand-green); }
+  .card { border: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+  .card-header { background: #fff; border-bottom: 1px solid var(--border-color); font-weight: 700; color: var(--brand-green); }
+  .kpi { border-radius: var(--radius); padding: 12px 16px; text-align: center; background: #fff; }
+  .kpi h3 { margin: 4px 0 1px; color: var(--brand-green); font-weight: 800; }
+  .kpi small { color: var(--muted); }
+  .kpi i { margin-bottom: 2px; }
+  .btn-activeloop { background: var(--accent); color: #fff; font-weight: 700; border: none; }
+  .btn-activeloop:hover { background: var(--accent-hover); color: #fff; }
+  .btn-outline-activeloop { border: 2px solid var(--brand-green); color: var(--brand-green); font-weight: 700; background: #fff; }
+  .btn-outline-activeloop:hover { background: var(--brand-green); color: #fff; border-color: var(--brand-green); }
+  
+  .badge-ok { background: #e8f5e9; color: #2e537dff; }
+  .badge-warn { background: #fff8e1; color: #8a5800; }
+  .badge-danger-soft { background: #ffebee; color: #c62828; }
+  
+  .section-chip { display: inline-block; padding: .2rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 700; margin-left: .5rem; }
+  .chip-high { background: #ffebee; color: #c62828; }
+  .chip-low { background: #e8f5e9; color: #2e537dff; }
+  
+  .subtle { color: var(--muted); }
+  .table thead th { font-weight: 700; color: var(--brand-green); }
+  .bg-soft { background: var(--light-bg); }
+</style>
+
+<div class="container-fluid py-4">
+
+  <!-- Title -->
+  <div class="mb-3">
+    <h1 class="page-title mb-0">Volunteer Management</h1>
+  </div>
+    
+    <form class="row g-3" action="{{ url_for('edit_volunteer', event_id=event_id) }}" method="post">
+      <div class="col-12">
+        <div class="bg-soft p-3 rounded-3">
+          <strong class="d-block mb-2"><i class="bi bi-clipboard-check me-1"></i>Update Existing Volunteer Roles</strong>               
+          <div class="row g-2">
+            {% for role in volunteer_roles%}
+            <div class="col-6 col-md-3">
+              <label class="form-label small mb-1">{{role['role_name']}}</label>
+              <input type="hidden" name="volunteer_roletype[]" value="{{role['role_name']}}">
+              <input type="number" class="form-control" name="volunteer_num[]" value="{{role['required_count']}}" min="0">
+            </div> 
+            {%endfor%}
+          </div>
+          <div class="hint mt-2">Adjust required numbers to ensure the event is properly staffed.</div>
+        </div>
+      </div>
+      <div class="col-12 d-flex gap-2">
+        <button type = "submit" class="btn btn-activeloop"><i class="bi bi-check2-circle me-1"></i>Save</button>
+      </div>
+    </form>
+
+
+    <form class="row g-3" action="{{ url_for('edit_volunteer', event_id=event_id) }}" method="post">
+      <div class="col-12">
+        <div class="bg-soft p-3 rounded-3">
+          <strong class="d-block mb-2"><i class="bi bi-clipboard-check me-1"></i>Create New Volunteer Roles</strong>               
+          <div class="row g-2">
+            <label class="form-label">Volunteer Role</label>
+            <select class="form-select" id="role" name="role">
+              {% for type in all_volunteer_role %}
+                {%if type['role_name'] not in existing_roles %}
+                  <option>{{type['role_name']}}</option>
+                {% endif %}
+              {% endfor %}
+            </select>
+            <label class="form-label">Required number</label>
+            <input type="number" class="form-control" name="new_volunteer_count" value="1" min="0">
+          </div>
+        </div>
+      </div>
+      <div class="col-12 d-flex gap-2">
+        <button type = "submit" class="btn btn-activeloop"><i class="bi bi-check2-circle me-1"></i>Add</button>
+      </div>
+    </form>
+
+{% endblock %}
+
+

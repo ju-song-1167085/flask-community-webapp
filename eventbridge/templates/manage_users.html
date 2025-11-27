@@ -1,0 +1,295 @@
+{% extends 'userbase.html' %}
+
+{% block title %}Manage Users{% endblock %}
+
+{% set active_page = 'home' %}
+
+{% block content %}
+<style>
+  .page-title { font-weight: 900; color: var(--brand-green); }
+
+  .stats-card { 
+    background: #fff; 
+    border-radius: var(--radius); 
+    box-shadow: var(--shadow); 
+    padding: 1.25rem; 
+    text-align: center; 
+  }
+  .stats-card h3 { 
+    font-size: 1.75rem; 
+    font-weight: 800; 
+    margin-bottom: .25rem; 
+    color: var(--brand-green); 
+  }
+  .role-badge, .status-badge {
+    padding: .25rem .75rem; 
+    border-radius: 999px; 
+    font-size: .85rem; 
+    font-weight: 600; 
+  }
+  .role-participant { background: #e8f5e9; color: #2e537dff; }
+  .role-volunteer   { background: #fff3e0; color: #f57c00; }
+  .role-admin       { background: #e3f2fd; color: #1976d2; }
+  .status-active { background: #e8e7ff; color: #5b35ea; }
+  .status-banned { background: #ffebee; color: #c62828; }
+</style>
+
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="card mb-4">
+    <div class="card-header d-flex align-items-center justify-content-between">
+      <h1 class="page-title mb-0">User Management</h1>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('admin_home') }}" class="btn btn-sm btn-outline-activeloop">
+          <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+        </a>
+      </div>
+    </div>
+    <div class="card-body">
+      <p class="text-muted mb-0">Manage user accounts, roles, and permissions across the platform.</p>
+    </div>
+  </div>
+
+
+  <!-- User Statistics -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-2"><div class="stats-card"><h3>{{ stats.total_users or 0 }}</h3><div>Total Users</div></div></div>
+    <div class="col-6 col-md-2"><div class="stats-card"><h3>{{ stats.participants or 0 }}</h3><div>Participants</div></div></div>
+    <div class="col-6 col-md-2"><div class="stats-card"><h3>{{ stats.volunteers or 0 }}</h3><div>Volunteers</div></div></div>
+    <div class="col-6 col-md-2"><div class="stats-card"><h3>{{ stats.admins or 0 }}</h3><div>Admins</div></div></div>
+    <div class="col-6 col-md-2"><div class="stats-card"><h3>{{ stats.active_users or 0 }}</h3><div>Active</div></div></div>
+    <div class="col-6 col-md-2"><div class="stats-card"><h3>{{ stats.banned_users or 0 }}</h3><div>Banned</div></div></div>
+  </div>
+
+   <!-- Users Table -->
+  <div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between">
+      <span>All Registered Users</span>
+      <!-- Simple server-side filter (POST to /admin/manage_users) -->
+      <form action="{{ url_for('manage_users') }}" method="POST" class="d-flex gap-1 align-items-center">
+        <input type="text" name="searchterm" id="searchterm" class="form-control" style="min-width: 250px;" placeholder="Search by name or username..."value="{{ current_search or '' }}">
+        <button type="submit" class="btn btn-sm btn-outline-activeloop">Filter</button>
+      </form>
+    </div>
+
+    <div class="card-body">
+      {% if users %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>User
+                <!-- admin.py should read request.args.get('user_order') -->
+                <a href="{{ url_for('manage_users', user_order='true') }}" class="ms-1 text-decoration-none" title="Sort by name">
+                  <i class="bi bi-arrow-down" style="color: var(--brand-green);"></i>
+                </a>
+              </th>
+              <th>Email</th>
+              <th>Location</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Joined
+                <!-- admin.py should read request.args.get('time_order') -->
+                <a href="{{ url_for('manage_users', time_order='true') }}" class="ms-1 text-decoration-none" title="Sort by newest">
+                  <i class="bi bi-arrow-down" style="color: var(--brand-green);"></i>
+                </a>
+              </th>
+              <th class="text-end">Role/Ban</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+            {% set uid = user.user_id %}
+            <tr>
+              <td>
+                <strong>
+                  <a href="{{ url_for('admin_profile', user_id=uid) }}">{{ user.first_name }} {{ user.last_name }}</a>
+                </strong><br>
+                <small class="text-muted">@{{ user.username }}</small>
+              </td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.location or 'Not specified' }}</td>
+              <td>
+                <span class="role-badge 
+                  {% if user.role == 'participant' %}role-participant
+                  {% elif user.role == 'volunteer' %}role-volunteer
+                  {% elif user.role == 'admin' %}role-admin
+                  {% endif %}">
+                  {{ user.role.title() }}
+                </span>
+              </td>
+              <td>
+                <span class="status-badge 
+                  {% if user.status == 'active' %}status-active
+                  {% elif user.status == 'banned' %}status-banned
+                  {% endif %}">
+                  {{ user.status.title() }}
+                </span>
+              </td>
+              <td>{{ user.created_at.strftime('%d %b %Y') if user.created_at else 'Unknown' }}</td>
+
+              <td class="text-end">
+                <div class="btn-group" role="group">
+                  <!-- Buttons only trigger modals -->
+                  <button class="btn btn-sm btn-outline-primary" 
+                          data-bs-toggle="modal" data-bs-target="#modal-role-{{ uid }}" 
+                          title="Change role">
+                    <i class="bi bi-shield-lock"></i>
+                  </button>
+
+                  {% if user.status == 'active' %}
+                    <button class="btn btn-sm btn-outline-danger" 
+                            data-bs-toggle="modal" data-bs-target="#modal-ban-{{ uid }}" 
+                            title="Ban user">
+                      <i class="bi bi-slash-circle"></i>
+                    </button>
+                  {% else %}
+                    <button class="btn btn-sm btn-outline-success" 
+                            data-bs-toggle="modal" data-bs-target="#modal-unban-{{ uid }}" 
+                            title="Unban user">
+                      <i class="bi bi-unlock"></i>
+                    </button>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% else %}
+      <div class="text-center py-5">
+        <i class="bi bi-people text-muted" style="font-size: 3rem;"></i>
+        <h5 class="mt-3 text-muted">No Users Found</h5>
+        <p class="text-muted">No registered users in the system.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+
+{% if users %}
+  {% for user in users %}
+    {% set uid = user.user_id %}
+
+    <!-- Change Role Modal -->
+    <div class="modal fade" id="modal-role-{{ uid }}" tabindex="-1" aria-labelledby="modalRoleLabel-{{ uid }}" aria-hidden="true">
+      <div class="modal-dialog">
+        <form class="modal-content" method="POST" action="{{ url_for('manage_users') }}">
+          <input type="hidden" name="action" value="change_role">
+          <input type="hidden" name="user_id" value="{{ uid }}">
+
+          <div class="modal-header">
+            <h5 class="modal-title" id="modalRoleLabel-{{ uid }}">
+              <i class="bi bi-shield-lock me-2"></i>Change User Role
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">User</label>
+              <input class="form-control" value="@{{ user.username }}" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Current Role</label>
+              <input class="form-control" value="{{ user.role.title() }}" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">New Role</label>
+              <select class="form-select" name="new_role" required>
+                <option value="">Select new role...</option>
+                <option value="participant">Participant</option>
+                <option value="volunteer">Volunteer</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div class="alert alert-info">
+              <i class="bi bi-info-circle me-2"></i>
+              <strong>Role Permissions:</strong>
+              <ul class="mb-0 mt-2">
+                <li><strong>Participant:</strong> View and register for events, see results</li>
+                <li><strong>Volunteer:</strong> Participant features + volunteer for events, upload results</li>
+                <li><strong>Admin:</strong> All features + manage users and events</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-activeloop">Update Role</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Ban Modal -->
+    <div class="modal fade" id="modal-ban-{{ uid }}" tabindex="-1" aria-labelledby="modalBanLabel-{{ uid }}" aria-hidden="true">
+      <div class="modal-dialog">
+        <form class="modal-content" method="POST" action="{{ url_for('manage_users') }}">
+          <input type="hidden" name="action" value="ban_user">
+          <input type="hidden" name="user_id" value="{{ uid }}">
+
+          <div class="modal-header">
+            <h5 class="modal-title" id="modalBanLabel-{{ uid }}">
+              <i class="bi bi-slash-circle me-2"></i>Ban User Account
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">User</label>
+              <input class="form-control" value="@{{ user.username }}" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Reason (optional)</label>
+              <textarea class="form-control" name="ban_reason" rows="3" placeholder="Reason for banning this user..."></textarea>
+            </div>
+            <div class="alert alert-warning">
+              <i class="bi bi-exclamation-triangle me-2"></i>
+              <strong>Warning:</strong> Banned users cannot log in until reactivated by an admin.
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-danger">Confirm Ban</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Unban Modal -->
+    <div class="modal fade" id="modal-unban-{{ uid }}" tabindex="-1" aria-labelledby="modalUnbanLabel-{{ uid }}" aria-hidden="true">
+      <div class="modal-dialog">
+        <form class="modal-content" method="POST" action="{{ url_for('manage_users') }}">
+          <input type="hidden" name="action" value="unban_user">
+          <input type="hidden" name="user_id" value="{{ uid }}">
+
+          <div class="modal-header">
+            <h5 class="modal-title" id="modalUnbanLabel-{{ uid }}">
+              <i class="bi bi-unlock me-2"></i>Unban User
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+
+          <div class="modal-body">
+            Unban <strong>@{{ user.username }}</strong> and restore their access?
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-success">Confirm Unban</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  {% endfor %}
+{% endif %}
+
+{% endblock %}
